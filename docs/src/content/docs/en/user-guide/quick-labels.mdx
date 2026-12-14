@@ -55,15 +55,20 @@ Set it when Homebox is reached under a different address than the one you are us
 
 ## Printing from the browser
 
-**Print** opens the labels as a PDF in a new tab, one page per label in the exact label size, and then offers the
-print dialog. Select your label printer, set the scale to **Actual size / 100 %** and, for P-touch printers, select
-the tape width in the printer driver that matches the preset. Printing the PDF avoids the margins, headers and
-scaling the browser adds when it prints a web page.
+**Print** opens a print window with one page per label in the exact label size (shown at the top of the window)
+and then the print dialog. The page size is set with CSS `@page`, which Chrome, Edge and other Chromium browsers hand
+to the printer as the paper size. In the print dialog select your label printer, keep the scale at **100 %** and the
+margins at **None**.
 
-<Aside type="tip">
-If the browser blocks the new tab, the PDF is downloaded instead: open it and print from any PDF viewer. When the
-print dialog does not open by itself, use the print button of the browser's PDF viewer.
+<Aside type="caution">
+Check the **paper size** in the print dialog. If it shows A4 or Letter, the printer prints a whole sheet onto the
+tape with the label tiny in the middle. This happens in the macOS system dialog and in Safari, which ignore the
+label size. Choose the tape instead, for example **24 mm** on a Brother PT-P750W. If the driver offers no fitting
+size, create a custom paper size with the label size, for example 65 × 24 mm, and margins of 0. Save the setting as
+a preset so the next print is one click.
 </Aside>
+
+If the browser blocks the print window, the labels are printed from a hidden frame instead.
 
 ## File formats
 

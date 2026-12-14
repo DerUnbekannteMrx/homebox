@@ -138,6 +138,7 @@
   // Template, sheet options, destination
   // ---------------------------------------------------------------------------
   const { templates, pending: templatesPending } = useLabelTemplates();
+  useAutoDefaultLabelTemplates(templates, templatesPending);
   const { find: findPreset, title: presetTitle } = useLabelPresetLookup();
   const selectedTemplateId = ref<string>("");
   watch(
@@ -313,12 +314,20 @@
         triggerDownload(blob, `labels-batch-${Date.now()}.${pdf ? "pdf" : "png"}`);
         toast.success(t("components.label_template.toast.downloaded"));
       } else if (destination.value === BROWSER) {
-        const result = await printPdfInNewTab(() =>
-          renderBlob("pdf", expandedIds.value, isSheet.value ? pageSize.value : "Label")
-        );
-        toast.success(
-          t(result === "downloaded" ? "quick_labels.print_popup_blocked" : "components.label_template.toast.printed")
-        );
+        const tpl = selectedTemplate.value;
+        if (isSheet.value || !tpl) {
+          await printSheetPdf(() => renderBlob("pdf", expandedIds.value));
+        } else {
+          await printLabelPages(
+            () =>
+              templateLabelPages(expandedIds.value, id => renderBlob("png", [id]), {
+                width: tpl.width,
+                height: tpl.height,
+              }),
+            labelPrintText(t)
+          );
+        }
+        toast.success(t("components.label_template.toast.printed"));
       } else if (destination.value === SERVER) {
         const withQty = selectedIds.value.map(id => ({ id, quantity: getQuantity(id) }));
         const result =

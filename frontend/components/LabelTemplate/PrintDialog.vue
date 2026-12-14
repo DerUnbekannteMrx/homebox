@@ -203,6 +203,7 @@
   const preferences = useViewPreferences();
   const { closeDialog, registerOpenDialogCallback } = useDialog();
   const { templates, pending } = useLabelTemplates();
+  useAutoDefaultLabelTemplates(templates, pending);
   const { find: findPreset, title: presetTitle } = useLabelPresetLookup();
   const { printLabels, printLocationLabels } = useDirectPrint();
   const { labelPrinting } = useServerLabelPrinting();
@@ -369,10 +370,21 @@
   async function handleBrowserPrint() {
     isRendering.value = true;
     try {
-      const result = await printPdfInNewTab(() => renderBlob("pdf", expandedIds.value, "Label"));
-      toast.success(
-        t(result === "downloaded" ? "quick_labels.print_popup_blocked" : "components.label_template.toast.printed")
-      );
+      const tpl = selectedTemplate.value;
+      if (isSheet.value || !tpl) {
+        // Sheets (A4/Letter) print fine as PDF on an office printer.
+        await printSheetPdf(() => renderBlob("pdf", expandedIds.value, "Letter"));
+      } else {
+        await printLabelPages(
+          () =>
+            templateLabelPages(expandedIds.value, id => renderBlob("png", [id]), {
+              width: tpl.width,
+              height: tpl.height,
+            }),
+          labelPrintText(t)
+        );
+      }
+      toast.success(t("components.label_template.toast.printed"));
       closeDialog(DialogID.PrintLabelTemplate);
     } catch {
       toast.error(t("components.label_template.toast.render_failed"));
