@@ -1800,8 +1800,9 @@
             "title": "Print labels",
             "loading": "Rendering labels…",
             "print": "Print",
-            "size": "Label size",
-            "hint": "In the print dialog choose your label printer, set the paper size to the label size above (on a Mac: the tape width or a custom size, margins 0) and the scale to 100 %. If the dialog shows A4 or Letter, the whole sheet ends up on the tape."
+            "size": "Paper size",
+            "hint": "In the print dialog choose your label printer, set the paper size shown above with margins 0 and the scale to 100 %. On a Mac create it once under Paper size → Manage Custom Sizes (width = tape width) and save the settings as a preset. If the print comes out blank or cut off, switch the checkbox above and print again.",
+            "rotate": "Turn for tape printers (portrait, tape width × length)"
         }
     }
 }
