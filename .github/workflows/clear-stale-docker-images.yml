@@ -7,6 +7,8 @@ on:
 
 jobs:
   delete-old-images-main:
+    # Only upstream has these packages; skip in forks.
+    if: github.repository_owner == 'sysadminsmedia'
     name: Delete Old Images for Main Repo
     runs-on: ubuntu-latest
     permissions:
@@ -27,6 +29,8 @@ jobs:
           older-than: 180 days
 
   delete-old-images-devcache:
+    # Only upstream has these packages; skip in forks.
+    if: github.repository_owner == 'sysadminsmedia'
     name: Delete Old Devcache Images
     runs-on: ubuntu-latest
     permissions:
