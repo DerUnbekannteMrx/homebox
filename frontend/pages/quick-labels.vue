@@ -20,7 +20,6 @@
   import type { QuickLabelFileFormat, QuickLabelOptions } from "~~/lib/api/classes/quick-labels";
   import {
     defaultQuickLabelSettings,
-    printQuickLabels,
     takeQuickLabelSelection,
     useQuickLabelSettings,
   } from "~/composables/use-quick-labels";
@@ -116,19 +115,22 @@
   const zoom = ref(3);
 
   // --- output ---------------------------------------------------------------
+  const saveBlob = (blob: Blob, name: string) => {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = name;
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
+
   const download = async (format: QuickLabelFileFormat) => {
     busyFormat.value = format;
     try {
       const blob = await api.quickLabels.download(ids.value, format, options.value);
       const many = ids.value.length > 1 && format !== "pdf";
-      const name = `labels.${many ? "zip" : format}`;
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = name;
-      a.click();
-      a.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      saveBlob(blob, `labels.${many ? "zip" : format}`);
     } catch (e) {
       toast.error(t("quick_labels.download_failed"), { description: (e as Error).message });
     } finally {
@@ -136,9 +138,20 @@
     }
   };
 
-  const print = () => {
-    if (!labels.value.length) return;
-    printQuickLabels(labels.value, options.value.copies ?? 1);
+  // Printing goes through the server's PDF: one page per label in its exact
+  // size (see printPdfInNewTab).
+  const printing = ref(false);
+  const print = async () => {
+    if (!labels.value.length || printing.value) return;
+    printing.value = true;
+    try {
+      const result = await printPdfInNewTab(() => api.quickLabels.download(ids.value, "pdf", options.value));
+      if (result === "downloaded") toast.info(t("quick_labels.print_popup_blocked"));
+    } catch (e) {
+      toast.error(t("quick_labels.download_failed"), { description: (e as Error).message });
+    } finally {
+      printing.value = false;
+    }
   };
 
   const reset = () => {
@@ -365,8 +378,9 @@
         </Card>
 
         <Card class="flex flex-wrap gap-2 p-4">
-          <Button :disabled="!labels.length" @click="print">
-            <MdiPrinter class="mr-2 size-4" />
+          <Button :disabled="!labels.length || printing" @click="print">
+            <MdiLoading v-if="printing" class="mr-2 size-4 animate-spin" />
+            <MdiPrinter v-else class="mr-2 size-4" />
             {{ $t("quick_labels.print") }}
           </Button>
           <Button

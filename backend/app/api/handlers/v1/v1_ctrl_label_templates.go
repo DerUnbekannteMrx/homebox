@@ -219,7 +219,7 @@ func (ctrl *V1Controller) HandleLabelTemplatesPreview() errchain.HandlerFunc {
 type LabelTemplateRenderRequest struct {
 	ItemIDs       []uuid.UUID `json:"itemIds"              validate:"required,min=1"`
 	Format        string      `json:"format"`               // "png" or "pdf", defaults to "png"
-	PageSize      string      `json:"pageSize"`             // "Letter", "A4", or "Custom" for PDF
+	PageSize      string      `json:"pageSize"`             // "Letter", "A4", or "Label" (one label-sized page per label) for PDF
 	ShowCutGuides bool        `json:"showCutGuides"`        // Draw light borders around labels for cutting
 	SkipLabels    int         `json:"skipLabels"`           // Leave this many positions empty on the first sheet
 	CanvasData    string      `json:"canvasData,omitempty"` // Optional: canvas data for live preview (overrides saved template)
@@ -299,8 +299,8 @@ func (ctrl *V1Controller) HandleLabelTemplatesRender() errchain.HandlerFunc {
 			if len(entities) == 0 {
 				return fmt.Errorf("no valid items found")
 			}
-			pdfOpts := pdfOptionsFor(template, req.PageSize, req.ShowCutGuides, req.SkipLabels)
-			return renderLabelsPDF(w, renderer, templateData, entities, pdfOpts, sheetLayout, fmt.Sprintf("labels-%d.pdf", len(entities)))
+			pdfOpts, layout := pdfLayoutFor(template, templateData, sheetLayout, req.PageSize, req.ShowCutGuides, req.SkipLabels)
+			return renderLabelsPDF(w, renderer, templateData, entities, pdfOpts, layout, fmt.Sprintf("labels-%d.pdf", len(entities)))
 		}
 
 		// Handle PNG sheet format (multiple items with sheet layout)
@@ -469,6 +469,30 @@ func pdfOptionsFor(template repo.LabelTemplateOut, pageSize string, showCutGuide
 	pdfOpts.MarginLeft += template.OffsetX
 	pdfOpts.MarginTop += template.OffsetY
 	return pdfOpts
+}
+
+// pageSizeLabel asks for one label per page with the page sized to the label:
+// what tape and roll printers (P-touch, QL, Dymo, Zebra) expect when printing
+// from the browser. Templates with a sheet layout keep their sheet.
+const pageSizeLabel = "Label"
+
+// pdfLayoutFor returns the PDF options and the layout for a render request:
+// the template's sheet layout, a label-sized page for pageSizeLabel, or nil
+// for the plain grid on Letter/A4.
+func pdfLayoutFor(template repo.LabelTemplateOut, templateData *labelmaker.TemplateData, sheetLayout *labelmaker.SheetLayout, pageSize string, showCutGuides bool, skipLabels int) (labelmaker.PDFRenderOptions, *labelmaker.SheetLayout) {
+	opts := pdfOptionsFor(template, pageSize, showCutGuides, skipLabels)
+	if sheetLayout == nil && pageSize == pageSizeLabel {
+		sheetLayout = &labelmaker.SheetLayout{
+			PageWidth:  templateData.Width,
+			PageHeight: templateData.Height,
+			Columns:    1,
+			Rows:       1,
+			MarginLeft: template.OffsetX,
+			MarginTop:  template.OffsetY,
+		}
+		opts.SkipLabels = 0
+	}
+	return opts, sheetLayout
 }
 
 // renderLabelsPDF renders labels to PDF format
@@ -726,7 +750,7 @@ type LabelTemplateRenderAssetsRequest struct {
 	EndAssetID    int    `json:"endAssetId"    validate:"min=1"`
 	SkipLabels    int    `json:"skipLabels"    validate:"min=0,max=1000"` // Empty slots before the first label, for partly used sheets
 	Format        string `json:"format"`                                  // "png" or "pdf", defaults to "pdf"
-	PageSize      string `json:"pageSize"`                                // "Letter" or "A4" for PDF
+	PageSize      string `json:"pageSize"`                                // "Letter", "A4", or "Label" (one label-sized page per label) for PDF
 	ShowCutGuides bool   `json:"showCutGuides"`                           // Draw light borders around labels for cutting
 }
 
@@ -824,8 +848,8 @@ func (ctrl *V1Controller) HandleLabelTemplatesRenderAssets() errchain.HandlerFun
 			return err
 		}
 
-		pdfOpts := pdfOptionsFor(template, req.PageSize, req.ShowCutGuides, req.SkipLabels)
-		return renderLabelsPDF(w, renderer, templateData, labels, pdfOpts, sheetLayout,
+		pdfOpts, layout := pdfLayoutFor(template, templateData, sheetLayout, req.PageSize, req.ShowCutGuides, req.SkipLabels)
+		return renderLabelsPDF(w, renderer, templateData, labels, pdfOpts, layout,
 			fmt.Sprintf("asset-labels-%s-%s.pdf", start.String(), end.String()))
 	}
 }
@@ -834,7 +858,7 @@ func (ctrl *V1Controller) HandleLabelTemplatesRenderAssets() errchain.HandlerFun
 type LabelTemplateRenderLocationsRequest struct {
 	LocationIDs   []uuid.UUID `json:"locationIds"   validate:"required,min=1"`
 	Format        string      `json:"format"`        // "png" or "pdf", defaults to "png"
-	PageSize      string      `json:"pageSize"`      // "Letter", "A4", or "Custom" for PDF
+	PageSize      string      `json:"pageSize"`      // "Letter", "A4", or "Label" (one label-sized page per label) for PDF
 	ShowCutGuides bool        `json:"showCutGuides"` // Draw light borders around labels for cutting
 	SkipLabels    int         `json:"skipLabels"`    // Leave this many positions empty on the first sheet
 }
@@ -904,9 +928,8 @@ func (ctrl *V1Controller) HandleLabelTemplatesRenderLocations() errchain.Handler
 				return fmt.Errorf("no valid locations found")
 			}
 
-			sheetLayout := sheetLayoutFor(template, templateData)
-			pdfOpts := pdfOptionsFor(template, req.PageSize, req.ShowCutGuides, req.SkipLabels)
-			return renderLabelsPDF(w, renderer, templateData, locations, pdfOpts, sheetLayout, fmt.Sprintf("location-labels-%d.pdf", len(locations)))
+			pdfOpts, layout := pdfLayoutFor(template, templateData, sheetLayoutFor(template, templateData), req.PageSize, req.ShowCutGuides, req.SkipLabels)
+			return renderLabelsPDF(w, renderer, templateData, locations, pdfOpts, layout, fmt.Sprintf("location-labels-%d.pdf", len(locations)))
 		}
 
 		// PNG format: render single location

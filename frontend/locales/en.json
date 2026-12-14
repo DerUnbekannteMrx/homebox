@@ -1257,7 +1257,38 @@
             "subtitle": "{count} total · {shared} shared with the collection",
             "new_template": "New template",
             "import_json": "Import JSON",
-            "empty_hint": "A template is a label design: text, data fields and barcodes laid out on a label size. Items and locations print with it."
+            "empty_hint": "A template is a label design: text, data fields and barcodes laid out on a label size. Items and locations print with it.",
+            "add_defaults": "Add standard templates",
+            "defaults_hint": "Not sure where to start? Add the standard templates: ready-made designs with QR code, name, asset ID and location for P-touch tapes (12/18/24 mm), Brother DK rolls (62 mm) and A4 sheets (70 × 37 mm). You can edit or delete them like any other template.",
+            "defaults_added": "{count} standard templates added",
+            "defaults_exist": "The standard templates already exist.",
+            "defaults_failed": "{count} standard templates could not be added",
+            "defaults": {
+                "tze12_item": {
+                    "name": "P-touch 12 mm · QR + name",
+                    "description": "Brother P-touch TZe 12 mm tape, 45 mm long: QR code (item page), name and asset ID."
+                },
+                "tze18_item": {
+                    "name": "P-touch 18 mm · QR + name + location",
+                    "description": "Brother P-touch TZe 18 mm tape, 55 mm long: QR code, name, asset ID and location."
+                },
+                "tze24_item": {
+                    "name": "P-touch 24 mm · Item",
+                    "description": "Brother P-touch TZe 24 mm tape, 65 mm long: QR code, name (two lines), asset ID and location."
+                },
+                "tze24_location": {
+                    "name": "P-touch 24 mm · Location",
+                    "description": "For locations (shelves, boxes, rooms): QR code to the location page, name and full path."
+                },
+                "dk62_item": {
+                    "name": "Brother DK 62 mm · Item",
+                    "description": "Brother QL with DK-22205 (62 mm continuous), 30 mm long: QR code, name, asset ID and location."
+                },
+                "a4_3474_item": {
+                    "name": "A4 sheet 70 × 37 mm · Item",
+                    "description": "Avery Zweckform 3474 and compatible A4 sheets (3 × 8 labels): QR code, name, asset ID and location."
+                }
+            }
         }
     },
     "profile": {
@@ -1763,7 +1794,8 @@
         "zoom": "Zoom",
         "encoded_url": "Encoded link",
         "print": "Print",
-        "print_hint": "Printing uses the browser dialog with one page per label in the exact label size. Choose your label printer and disable scaling (\"Actual size\").",
-        "download_failed": "Could not create the file"
+        "print_hint": "Print opens a PDF with one page per label in the exact label size. In the print dialog choose your label printer, set the scale to 100 % (\"Actual size\") and, for tape printers, the matching tape width.",
+        "download_failed": "Could not create the file",
+        "print_popup_blocked": "The browser blocked the new tab, so the PDF was downloaded instead. Open it and print from your PDF viewer."
     }
 }

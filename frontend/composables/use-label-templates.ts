@@ -1,3 +1,4 @@
+import { useI18n } from "vue-i18n";
 import type { LabelTemplateCreate, LabelTemplateOut, LabelTemplateUpdate } from "~~/lib/api/types/data-contracts";
 
 export function useLabelTemplates() {
@@ -208,4 +209,42 @@ export function useLabelPresetLookup() {
   }
 
   return { presets, pending, find, title };
+}
+
+/**
+ * Adds the ready-made standard templates (P-touch tapes, DK rolls, A4 sheet)
+ * to the current collection. Templates whose name already exists are skipped,
+ * so running it twice does not create duplicates.
+ */
+export function useDefaultLabelTemplates() {
+  const api = useUserApi();
+  const { t } = useI18n();
+  const adding = ref(false);
+
+  async function addDefaults(existingNames: string[] = []): Promise<{ added: number; failed: number }> {
+    adding.value = true;
+    try {
+      const [fabric, { buildDefaultTemplates }] = await Promise.all([
+        import("fabric"),
+        import("~~/lib/label-templates/defaults"),
+      ]);
+      const taken = new Set(existingNames);
+      const bodies = buildDefaultTemplates(fabric, key => ({
+        name: t(`pages.label_templates.defaults.${key}.name`),
+        description: t(`pages.label_templates.defaults.${key}.description`),
+      })).filter(b => !taken.has(b.name));
+      let added = 0;
+      let failed = 0;
+      for (const body of bodies) {
+        const { error } = await api.labelTemplates.create(body);
+        if (error) failed++;
+        else added++;
+      }
+      return { added, failed };
+    } finally {
+      adding.value = false;
+    }
+  }
+
+  return { adding, addDefaults };
 }

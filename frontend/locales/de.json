@@ -808,12 +808,55 @@
         "search": "Suche",
         "templates": "Vorlagen",
         "quick_labels": "QR-Etiketten",
-        "admin": "Administration"
+        "admin": "Administration",
+        "label_templates": "Etiketten-Vorlagen"
     },
     "pages": {
         "templates": {
             "no_templates": "Noch keine Vorlagen.",
             "title": "Vorlagen"
+        },
+        "label_templates": {
+            "add_defaults": "Standardvorlagen anlegen",
+            "defaults_hint": "Unsicher, wie Sie anfangen? Legen Sie die Standardvorlagen an: fertige Designs mit QR-Code, Name, Asset-ID und Ort für P-touch-Bänder (12/18/24 mm), Brother-DK-Rollen (62 mm) und A4-Bögen (70 × 37 mm). Sie lassen sich wie jede andere Vorlage bearbeiten oder löschen.",
+            "defaults_added": "{count} Standardvorlagen angelegt",
+            "defaults_exist": "Die Standardvorlagen sind bereits vorhanden.",
+            "defaults_failed": "{count} Standardvorlagen konnten nicht angelegt werden",
+            "defaults": {
+                "tze12_item": {
+                    "name": "P-touch 12 mm · QR + Name",
+                    "description": "Brother P-touch TZe-Band 12 mm, 45 mm lang: QR-Code (Gegenstandsseite), Name und Asset-ID."
+                },
+                "tze18_item": {
+                    "name": "P-touch 18 mm · QR + Name + Ort",
+                    "description": "Brother P-touch TZe-Band 18 mm, 55 mm lang: QR-Code, Name, Asset-ID und Ort."
+                },
+                "tze24_item": {
+                    "name": "P-touch 24 mm · Gegenstand",
+                    "description": "Brother P-touch TZe-Band 24 mm, 65 mm lang: QR-Code, Name (zweizeilig), Asset-ID und Ort."
+                },
+                "tze24_location": {
+                    "name": "P-touch 24 mm · Ort",
+                    "description": "Für Orte (Regale, Kisten, Räume): QR-Code zur Ortsseite, Name und vollständiger Pfad."
+                },
+                "dk62_item": {
+                    "name": "Brother DK 62 mm · Gegenstand",
+                    "description": "Brother QL mit DK-22205 (62 mm Endlos), 30 mm lang: QR-Code, Name, Asset-ID und Ort."
+                },
+                "a4_3474_item": {
+                    "name": "A4-Bogen 70 × 37 mm · Gegenstand",
+                    "description": "Avery Zweckform 3474 und kompatible A4-Bögen (3 × 8 Etiketten): QR-Code, Name, Asset-ID und Ort."
+                }
+            },
+            "title": "Etiketten-Vorlagen",
+            "no_templates": "Noch keine Etiketten-Vorlagen. Legen Sie eine an, um eigene Etiketten zu gestalten.",
+            "subtitle": "{count} insgesamt · {shared} mit der Sammlung geteilt",
+            "new_template": "Neue Vorlage",
+            "import_json": "JSON importieren",
+            "empty_hint": "Eine Vorlage ist ein Etikettendesign: Text, Datenfelder und Barcodes auf einer Etikettengröße. Gegenstände und Orte werden damit gedruckt.",
+            "batch": {
+                "title": "Etiketten-Stapeldruck"
+            }
         }
     },
     "profile": {
@@ -1265,7 +1308,8 @@
         "zoom": "Zoom",
         "encoded_url": "Kodierter Link",
         "print": "Drucken",
-        "print_hint": "Gedruckt wird über den Druckdialog des Browsers, eine Seite pro Etikett in exakter Etikettengröße. Wählen Sie Ihren Etikettendrucker und schalten Sie die Skalierung aus („Tatsächliche Größe“).",
-        "download_failed": "Die Datei konnte nicht erstellt werden"
+        "print_hint": "Drucken öffnet eine PDF mit einer Seite pro Etikett in exakter Etikettengröße. Wählen Sie im Druckdialog Ihren Etikettendrucker, stellen Sie die Skalierung auf 100 % („Tatsächliche Größe“) und bei Bandgeräten die passende Bandbreite ein.",
+        "download_failed": "Die Datei konnte nicht erstellt werden",
+        "print_popup_blocked": "Der Browser hat den neuen Tab blockiert, deshalb wurde die PDF heruntergeladen. Öffnen Sie sie und drucken Sie aus Ihrem PDF-Betrachter."
     }
 }

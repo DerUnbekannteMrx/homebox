@@ -226,10 +226,12 @@
   const previewUrl = ref<string | null>(null);
   const isLoadingPreview = ref(false);
 
-  async function renderBlob(format: "png" | "pdf", ids: string[]): Promise<Blob> {
+  // pageSize "Label" (browser printing) gives one label-sized page per label
+  // for tape and roll printers; templates with a sheet layout keep their sheet.
+  async function renderBlob(format: "png" | "pdf", ids: string[], size: string = pageSize.value): Promise<Blob> {
     const body = {
       format,
-      pageSize: pageSize.value,
+      pageSize: size,
       showCutGuides: showCutGuides.value,
       skipLabels: isSheet.value ? skipLabels.value : 0,
       canvasData: "",
@@ -311,11 +313,12 @@
         triggerDownload(blob, `labels-batch-${Date.now()}.${pdf ? "pdf" : "png"}`);
         toast.success(t("components.label_template.toast.downloaded"));
       } else if (destination.value === BROWSER) {
-        const blob = await renderBlob(pdf ? "pdf" : "png", pdf ? expandedIds.value : selectedIds.value);
-        const url = URL.createObjectURL(blob);
-        const w = window.open(url, "_blank");
-        if (w) w.onload = () => w.print();
-        toast.success(t("components.label_template.toast.printed"));
+        const result = await printPdfInNewTab(() =>
+          renderBlob("pdf", expandedIds.value, isSheet.value ? pageSize.value : "Label")
+        );
+        toast.success(
+          t(result === "downloaded" ? "quick_labels.print_popup_blocked" : "components.label_template.toast.printed")
+        );
       } else if (destination.value === SERVER) {
         const withQty = selectedIds.value.map(id => ({ id, quantity: getQuantity(id) }));
         const result =

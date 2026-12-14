@@ -302,8 +302,10 @@
   const previewUrl = ref<string | null>(null);
   const isLoadingPreview = ref(false);
 
-  async function renderBlob(format: "png" | "pdf", ids: string[]): Promise<Blob> {
-    const body = { format, pageSize: "Letter", showCutGuides: false, canvasData: "", skipLabels: 0 };
+  // pageSize "Label" gives one label-sized page per label (tape and roll
+  // printers); templates with a sheet layout keep their sheet either way.
+  async function renderBlob(format: "png" | "pdf", ids: string[], pageSize = "Letter"): Promise<Blob> {
+    const body = { format, pageSize, showCutGuides: false, canvasData: "", skipLabels: 0 };
     return mode.value === "location"
       ? api.labelTemplates.renderLocations(selectedTemplateId.value, { ...body, locationIds: ids })
       : api.labelTemplates.render(selectedTemplateId.value, { ...body, itemIds: ids });
@@ -367,14 +369,10 @@
   async function handleBrowserPrint() {
     isRendering.value = true;
     try {
-      const pdf = isSheet.value || totalLabels.value > 1;
-      const blob = await renderBlob(pdf ? "pdf" : "png", pdf ? expandedIds.value : currentIds.value);
-      const url = URL.createObjectURL(blob);
-      const printWindow = window.open(url, "_blank");
-      if (printWindow) {
-        printWindow.onload = () => printWindow.print();
-      }
-      toast.success(t("components.label_template.toast.printed"));
+      const result = await printPdfInNewTab(() => renderBlob("pdf", expandedIds.value, "Label"));
+      toast.success(
+        t(result === "downloaded" ? "quick_labels.print_popup_blocked" : "components.label_template.toast.printed")
+      );
       closeDialog(DialogID.PrintLabelTemplate);
     } catch {
       toast.error(t("components.label_template.toast.render_failed"));
