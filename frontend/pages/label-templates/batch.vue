@@ -324,7 +324,8 @@
                 width: tpl.width,
                 height: tpl.height,
               }),
-            labelPrintText(t)
+            labelPrintText(t),
+            { rotate: isTapeTemplate(tpl) }
           );
         }
         toast.success(t("components.label_template.toast.printed"));

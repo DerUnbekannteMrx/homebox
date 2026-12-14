@@ -141,11 +141,13 @@ Datenbanken, die eine nachträglich eingefügte Migration des Originalprojekts �
    selbst hat).
 3. **Profil → Etiketten-Vorlagen** öffnen: Die Standardvorlagen werden beim ersten Aufruf automatisch angelegt.
    Für schnelle QR-Etiketten gibt es **QR-Etiketten** in der Seitenleiste.
-4. Zum Drucken auf einem P-touch im Druckdialog den Etikettendrucker wählen und **Papierformat = Bandbreite**
-   einstellen (z. B. „24 mm“), Skalierung **100 %**. Steht dort A4, landet eine ganze A4-Seite auf dem Band.
-   Am Mac (Systemdialog/Safari) das Format einmal wählen bzw. als eigenes Papierformat in Etikettengröße
-   (Ränder 0) anlegen und als **Voreinstellung** speichern. Chrome und Edge übernehmen die Etikettengröße meist
-   selbst.
+4. Drucken auf einem P-touch: Das Druckfenster zeigt oben das nötige **Papierformat**. Für Bandgeräte ist das
+   Hochformat *Bandbreite × Länge*, z. B. **12 × 45 mm**; das Etikett wird dafür automatisch gedreht.
+   - Am Mac (Safari / Systemdialog) einmal **Papierformat → Eigene Papierformate verwalten …** öffnen, ein Format
+     mit Breite 12 mm, Höhe 45 mm und allen Rändern 0 anlegen, Ausrichtung **Hochformat**, Skalierung **100 %**,
+     und das Ganze unter **Voreinstellungen** sichern (z. B. „Homebox 12 mm“).
+   - Steht im Dialog A4 oder ein anderes Format, landet eine falsche Seite auf dem Band.
+   - Kommt der Druck leer oder abgeschnitten, im Druckfenster das Häkchen **„Für Bandgeräte drehen“** umschalten.
 
 ### Builds im eigenen Fork
 

@@ -1314,8 +1314,9 @@
             "title": "Etiketten drucken",
             "loading": "Etiketten werden erstellt …",
             "print": "Drucken",
-            "size": "Etikettengröße",
-            "hint": "Im Druckdialog Ihren Etikettendrucker wählen, als Papierformat die Etikettengröße oben einstellen (am Mac: die Bandbreite oder ein eigenes Format mit Rändern 0) und die Skalierung auf 100 %. Steht dort A4 oder Letter, landet die ganze Seite auf dem Band."
+            "size": "Papierformat",
+            "hint": "Im Druckdialog Ihren Etikettendrucker wählen, das oben angezeigte Papierformat mit Rändern 0 einstellen und die Skalierung auf 100 %. Am Mac legen Sie das Format einmal unter Papierformat → Eigene Papierformate verwalten an (Breite = Bandbreite) und sichern die Einstellungen als Voreinstellung. Kommt der Druck leer oder abgeschnitten, das Häkchen oben umschalten und erneut drucken.",
+            "rotate": "Für Bandgeräte drehen (Hochformat, Bandbreite × Länge)"
         }
     }
 }

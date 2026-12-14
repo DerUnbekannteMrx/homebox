@@ -148,7 +148,8 @@
       const current = labels.value;
       await printLabelPages(
         () => Promise.resolve(current.map(l => ({ svg: l.svg, width: Number(l.width), height: Number(l.height) }))),
-        labelPrintText(t)
+        labelPrintText(t),
+        { rotate: current.some(l => Number(l.width) > Number(l.height)) }
       );
     } catch (e) {
       toast.error(t("quick_labels.download_failed"), { description: (e as Error).message });

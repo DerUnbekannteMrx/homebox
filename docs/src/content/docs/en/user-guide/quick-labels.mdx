@@ -55,17 +55,16 @@ Set it when Homebox is reached under a different address than the one you are us
 
 ## Printing from the browser
 
-**Print** opens a print window with one page per label in the exact label size (shown at the top of the window)
-and then the print dialog. The page size is set with CSS `@page`, which Chrome, Edge and other Chromium browsers hand
-to the printer as the paper size. In the print dialog select your label printer, keep the scale at **100 %** and the
-margins at **None**.
+**Print** opens a print window with one page per label and then the print dialog. The window shows the paper size
+to use. For tape printers it is a portrait page of *tape width × length*, for example **12 × 45 mm**, with the label
+turned onto it, because that is how the Brother P-touch drivers define their paper. The size is set with CSS `@page`,
+which Chromium browsers hand to the printer; keep the scale at **100 %** and the margins at **None**.
 
 <Aside type="caution">
-Check the **paper size** in the print dialog. If it shows A4 or Letter, the printer prints a whole sheet onto the
-tape with the label tiny in the middle. This happens in the macOS system dialog and in Safari, which ignore the
-label size. Choose the tape instead, for example **24 mm** on a Brother PT-P750W. If the driver offers no fitting
-size, create a custom paper size with the label size, for example 65 × 24 mm, and margins of 0. Save the setting as
-a preset so the next print is one click.
+Check the **paper size** in the print dialog. Safari and the macOS system dialog do not take it from the page. Create it
+once under **Paper Size → Manage Custom Sizes**: width = tape width, height = label length, all margins 0, portrait.
+Then save the settings as a **preset**. A4 or another size puts the wrong page onto the tape. If the print comes out
+blank or cut off, switch **Turn for tape printers** in the print window and print again.
 </Aside>
 
 If the browser blocks the print window, the labels are printed from a hidden frame instead.
