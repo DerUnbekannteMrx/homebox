@@ -28,11 +28,17 @@ permissions:
   attestations: write   # Required for signing and attestation (if needed)
 
 env:
-  DOCKERHUB_REPO: sysadminsmedia/homebox
+  # Docker Hub target: the repository variable DOCKERHUB_REPO, else upstream's.
+  DOCKERHUB_REPO: ${{ vars.DOCKERHUB_REPO || 'sysadminsmedia/homebox' }}
+  # Push to Docker Hub only on schedule/tags and only when credentials exist,
+  # so forks without Docker Hub secrets still publish to GHCR.
+  DOCKERHUB_PUSH: ${{ secrets.DOCKER_USERNAME != '' && secrets.DOCKER_PASSWORD != '' && (github.event_name == 'schedule' || startsWith(github.ref, 'refs/tags/')) }}
   GHCR_REPO: ghcr.io/${{ github.repository }}
 
 jobs:
   build:
+    # Nightly builds run only in the upstream repository, not in forks.
+    if: github.event_name != 'schedule' || github.repository_owner == 'sysadminsmedia'
     runs-on: ${{ matrix.runner }}
     permissions:
       contents: read
@@ -50,6 +56,10 @@ jobs:
             runner: ubuntu-24.04-arm
 
     steps:
+      # GHCR names must be lowercase; github.repository keeps the owner's case.
+      - name: Lowercase GHCR image name
+        run: echo "GHCR_REPO=${GHCR_REPO,,}" >> "$GITHUB_ENV"
+
       - name: Enable Debug Logs
         run: echo "##[debug]Enabling debug logging"
         env:
@@ -67,7 +77,7 @@ jobs:
           branch=${{ github.event.pull_request.number || github.ref_name }}
           echo "BRANCH=${branch//\//-}" >> $GITHUB_ENV
           echo "DOCKERNAMES=${{ env.DOCKERHUB_REPO }},${{ env.GHCR_REPO }}" >> $GITHUB_ENV
-          if [[ "${{ github.event_name }}" != "schedule" ]] && [[ "${{ github.ref }}" != refs/tags/* ]]; then
+          if [[ "${{ env.DOCKERHUB_PUSH }}" != "true" ]]; then
             echo "DOCKERNAMES=${{ env.GHCR_REPO }}" >> $GITHUB_ENV
           fi
 
@@ -76,7 +86,7 @@ jobs:
         uses: docker/metadata-action@c1e51972afc2121e065aed6d45c65596fe445f3f
         with:
           images: |
-            name=${{ env.DOCKERHUB_REPO }},enable=${{ github.event_name == 'schedule' || startsWith(github.ref, 'refs/tags/') }}
+            name=${{ env.DOCKERHUB_REPO }},enable=${{ env.DOCKERHUB_PUSH == 'true' }}
             name=${{ env.GHCR_REPO }}
           tags: |
             type=ref,event=branch
@@ -90,7 +100,7 @@ jobs:
 
       - name: Login to Docker Hub
         uses: docker/login-action@184bdaa0721073962dff0199f1fb9940f07167d1
-        if: (github.event_name == 'schedule' || startsWith(github.ref, 'refs/tags/'))
+        if: env.DOCKERHUB_PUSH == 'true'
         with:
           username: ${{ secrets.DOCKER_USERNAME }}
           password: ${{ secrets.DOCKER_PASSWORD }}
@@ -167,6 +177,10 @@ jobs:
       - build
 
     steps:
+      # GHCR names must be lowercase; github.repository keeps the owner's case.
+      - name: Lowercase GHCR image name
+        run: echo "GHCR_REPO=${GHCR_REPO,,}" >> "$GITHUB_ENV"
+
       - name: Download digests
         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
         with:
@@ -176,7 +190,7 @@ jobs:
 
       - name: Login to Docker Hub
         uses: docker/login-action@184bdaa0721073962dff0199f1fb9940f07167d1
-        if: (github.event_name == 'schedule' || startsWith(github.ref, 'refs/tags/'))
+        if: env.DOCKERHUB_PUSH == 'true'
         with:
           username: ${{ secrets.DOCKER_USERNAME }}
           password: ${{ secrets.DOCKER_PASSWORD }}
@@ -199,7 +213,7 @@ jobs:
         uses: docker/metadata-action@c1e51972afc2121e065aed6d45c65596fe445f3f
         with:
           images: |
-            name=${{ env.DOCKERHUB_REPO }},enable=${{ github.event_name == 'schedule' || startsWith(github.ref, 'refs/tags/') }}
+            name=${{ env.DOCKERHUB_REPO }},enable=${{ env.DOCKERHUB_PUSH == 'true' }}
             name=${{ env.GHCR_REPO }}
           tags: |
             type=ref,event=branch
@@ -245,7 +259,7 @@ jobs:
       - name: Create manifest list and push Dockerhub
         id: push-dockerhub
         working-directory: /tmp/digests
-        if: (github.event_name == 'schedule' || startsWith(github.ref, 'refs/tags/'))
+        if: env.DOCKERHUB_PUSH == 'true'
         run: |
           set -euo pipefail
           docker buildx imagetools create $(jq -cr '.tags | map("-t " + .) | join(" ")' <<< "$DOCKER_METADATA_OUTPUT_JSON") \
@@ -268,7 +282,7 @@ jobs:
 
       - name: Attest Dockerhub images
         uses: actions/attest-build-provenance@00014ed6ed5efc5b1ab7f7f34a39eb55d41aa4f8
-        if: (github.event_name == 'schedule' || startsWith(github.ref, 'refs/tags/'))
+        if: env.DOCKERHUB_PUSH == 'true'
         with:
           subject-name: docker.io/${{ env.DOCKERHUB_REPO }}
           subject-digest: ${{ steps.push-dockerhub.outputs.digest }}
