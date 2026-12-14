@@ -32,6 +32,10 @@ env:
   # so forks without Docker Hub secrets still publish to GHCR.
   DOCKERHUB_PUSH: ${{ secrets.DOCKER_USERNAME != '' && secrets.DOCKER_PASSWORD != '' && (github.event_name == 'schedule' || startsWith(github.ref, 'refs/tags/')) }}
   GHCR_REPO: ghcr.io/${{ github.repository }}
+  # Upstream uses its own mirrors of the build helpers; forks have no access
+  # to them, so they use the official images instead.
+  BINFMT_IMAGE: ${{ github.repository_owner == 'sysadminsmedia' && 'ghcr.io/sysadminsmedia/binfmt:latest' || 'docker.io/tonistiigi/binfmt:latest' }}
+  BUILDKIT_IMAGE: ${{ github.repository_owner == 'sysadminsmedia' && 'ghcr.io/sysadminsmedia/buildkit:master' || 'docker.io/moby/buildkit:buildx-stable-1' }}
 
 permissions:
   contents: read        # Access to repository contents
@@ -61,8 +65,12 @@ jobs:
 
     steps:
       # GHCR names must be lowercase; github.repository keeps the owner's case.
+      # The build cache lives in the owner's own devcache package.
       - name: Lowercase GHCR image name
-        run: echo "GHCR_REPO=${GHCR_REPO,,}" >> "$GITHUB_ENV"
+        run: |
+          echo "GHCR_REPO=${GHCR_REPO,,}" >> "$GITHUB_ENV"
+          owner="${{ github.repository_owner }}"
+          echo "CACHE_REPO=ghcr.io/${owner,,}/devcache" >> "$GITHUB_ENV"
 
       - name: Enable Debug Logs
         run: echo "##[debug]Enabling debug logging"
@@ -117,13 +125,13 @@ jobs:
       - name: Set up QEMU
         uses: docker/setup-qemu-action@29109295f81e9208d7d86ff1c6c12d2833863392
         with:
-          image: ghcr.io/sysadminsmedia/binfmt:latest
+          image: ${{ env.BINFMT_IMAGE }}
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@e468171a9de216ec08956ac3ada2f0791b6bd435
         with:
           driver-opts: |
-            image=ghcr.io/sysadminsmedia/buildkit:master
+            image=${{ env.BUILDKIT_IMAGE }}
 
       - name: Build and push by digest
         id: build
@@ -134,8 +142,8 @@ jobs:
           platforms: ${{ matrix.platform }}
           labels: ${{ steps.meta.outputs.labels }}
           outputs: type=image,"name=${{ env.DOCKERNAMES }}",push-by-digest=true,name-canonical=true,push=${{ github.event_name != 'pull_request' }}
-          cache-from: type=registry,ref=ghcr.io/sysadminsmedia/devcache:${{ env.PLATFORM_PAIR }}-${{ env.BRANCH }}
-          cache-to: type=registry,ref=ghcr.io/sysadminsmedia/devcache:${{ env.PLATFORM_PAIR }}-${{ env.BRANCH }},mode=max,ignore-error=true
+          cache-from: type=registry,ref=${{ env.CACHE_REPO }}:${{ env.PLATFORM_PAIR }}-${{ env.BRANCH }}
+          cache-to: type=registry,ref=${{ env.CACHE_REPO }}:${{ env.PLATFORM_PAIR }}-${{ env.BRANCH }},mode=max,ignore-error=true
           build-args: |
             VERSION=${{ github.ref_name }}
             COMMIT=${{ github.sha }}
@@ -179,8 +187,12 @@ jobs:
 
     steps:
       # GHCR names must be lowercase; github.repository keeps the owner's case.
+      # The build cache lives in the owner's own devcache package.
       - name: Lowercase GHCR image name
-        run: echo "GHCR_REPO=${GHCR_REPO,,}" >> "$GITHUB_ENV"
+        run: |
+          echo "GHCR_REPO=${GHCR_REPO,,}" >> "$GITHUB_ENV"
+          owner="${{ github.repository_owner }}"
+          echo "CACHE_REPO=ghcr.io/${owner,,}/devcache" >> "$GITHUB_ENV"
 
       - name: Download digests
         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
@@ -207,7 +219,7 @@ jobs:
         uses: docker/setup-buildx-action@e468171a9de216ec08956ac3ada2f0791b6bd435
         with:
           driver-opts: |
-            image=ghcr.io/sysadminsmedia/buildkit:master
+            image=${{ env.BUILDKIT_IMAGE }}
 
       - name: Docker meta
         id: meta
