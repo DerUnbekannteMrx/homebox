@@ -208,3 +208,30 @@ func TestRBACMigrationExplicitSuperuser(t *testing.T) {
 	require.NoError(t, db.QueryRow(`SELECT COUNT(*) FROM user_roles WHERE role_id = ?`, permissions.RoleIDAdmin).Scan(&n))
 	require.Equal(t, 1, n, "no fallback admin when a superuser exists")
 }
+
+// A release shipped 20260821000000 before 20260513000000 was merged, so real
+// databases sit past a migration they never ran. Up must apply it anyway.
+func TestUpAppliesMissingOlderMigration(t *testing.T) {
+	const missing = 20260513000000
+	c := cases(t)[0] // SQLite: a fresh in-memory database
+	db, err := sql.Open(c.sqlName, c.dsn)
+	require.NoError(t, err)
+	defer func() { _ = db.Close() }()
+
+	// Reproduce such a database: everything applied except the warranty column.
+	require.NoError(t, migrations.Up(db, c.driver))
+	_, err = db.Exec(`ALTER TABLE entities DROP COLUMN notify_warranty_expiration`)
+	require.NoError(t, err)
+	_, err = db.Exec(`DELETE FROM goose_db_version WHERE version_id = ?`, missing)
+	require.NoError(t, err)
+
+	setupGoose(t, c)
+	require.ErrorContains(t, goose.Up(db, c.driver), "missing migrations", "plain goose.Up must refuse this database")
+
+	require.NoError(t, migrations.Up(db, c.driver))
+	var n int
+	require.NoError(t, db.QueryRow(`SELECT COUNT(*) FROM pragma_table_info('entities') WHERE name = 'notify_warranty_expiration'`).Scan(&n))
+	require.Equal(t, 1, n, "missing migration was not applied")
+	require.NoError(t, db.QueryRow(`SELECT COUNT(*) FROM goose_db_version WHERE version_id = ?`, missing).Scan(&n))
+	require.Equal(t, 1, n)
+}
