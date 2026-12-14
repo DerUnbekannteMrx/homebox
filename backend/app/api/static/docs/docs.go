@@ -9377,7 +9377,7 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "pageSize": {
-                    "description": "\"Letter\" or \"A4\" for PDF",
+                    "description": "\"Letter\", \"A4\", or \"Label\" (one label-sized page per label) for PDF",
                     "type": "string"
                 },
                 "showCutGuides": {
@@ -9414,7 +9414,7 @@ const docTemplate = `{
                     }
                 },
                 "pageSize": {
-                    "description": "\"Letter\", \"A4\", or \"Custom\" for PDF",
+                    "description": "\"Letter\", \"A4\", or \"Label\" (one label-sized page per label) for PDF",
                     "type": "string"
                 },
                 "showCutGuides": {
@@ -9449,7 +9449,7 @@ const docTemplate = `{
                     }
                 },
                 "pageSize": {
-                    "description": "\"Letter\", \"A4\", or \"Custom\" for PDF",
+                    "description": "\"Letter\", \"A4\", or \"Label\" (one label-sized page per label) for PDF",
                     "type": "string"
                 },
                 "showCutGuides": {

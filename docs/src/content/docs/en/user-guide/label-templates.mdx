@@ -15,13 +15,32 @@ made for and whether it is shared with the collection. The star badge marks your
 **Quick print** uses. Choose it from a card's menu. The default is a personal preference synced with your account, so
 every member of the collection can pick their own.
 
+## Standard templates
+
+If you do not want to design a label yourself, click **Add standard templates** on the **Label Templates** page. It
+adds ready-made, shared templates to the collection:
+
+| Template                     | Label                                    | Content                                      |
+|------------------------------|------------------------------------------|----------------------------------------------|
+| P-touch 12 mm · QR + name    | Brother P-touch TZe 12 mm, 45 mm long    | QR code, name, asset ID                      |
+| P-touch 18 mm · QR + name + location | TZe 18 mm, 55 mm long            | QR code, name, asset ID, location            |
+| P-touch 24 mm · Item         | TZe 24 mm, 65 mm long                    | QR code, name (two lines), asset ID, location |
+| P-touch 24 mm · Location     | TZe 24 mm, 65 mm long                    | QR code to the location, name, full path     |
+| Brother DK 62 mm · Item      | Brother QL, DK-22205 (62 mm continuous)  | QR code, name, asset ID, location            |
+| A4 sheet 70 × 37 mm · Item   | Avery Zweckform 3474 and compatible (3 × 8) | QR code, name, asset ID, location         |
+
+The QR code opens the item (or location) page. Templates whose name already exists are skipped, so clicking the
+button again does not create duplicates. Edit, duplicate or delete them like any other template; changing the
+length of a tape template in the **Label** tab is the usual first adjustment.
+
 ## Create a template
 
 <Steps>
 
 1. Click **New template**.
-2. Name it and pick a **label preset**: Avery sheet labels, Brother DK rolls, Dymo and Brady die-cut labels and Zebra
-   stock are included. Pick **Custom** to type any width and height in millimetres.
+2. Name it and pick a **label preset**: Avery sheet labels (US Letter and Avery Zweckform 3474 on A4), Brother DK
+   rolls, Brother P-touch TZe tapes (9 to 36 mm), Dymo and Brady die-cut labels and Zebra stock are included. Pick
+   **Custom** to type any width and height in millimetres.
 3. Leave the resolution at 300 dpi unless your printer needs something else.
 4. Click **Create**. The editor opens with an empty label at the chosen size.
 
@@ -161,7 +180,9 @@ where to send the labels:
 - **Label printer**, the printer attached to the HomeBox server. It only appears when the administrator has set a
   print command, and it is greyed out for sheet templates because the server prints one label at a time. When it is
   not available the dialog tells you to ask your administrator.
-- **This browser**, which opens the label in a print window.
+- **This browser**, which opens the labels as a PDF in a new tab and offers the print dialog. Tape and roll templates
+  get one page per label in the exact label size, so a label printer prints them without scaling; choose
+  **Actual size / 100 %** in the dialog. Sheet templates print as full sheets.
 - **Download** saves a PNG, or a PDF when there is more than one label or the template is a sheet.
 
 ### Several at once

@@ -181,6 +181,54 @@ var LabelPresets = []LabelPreset{
 		Description: "Continuous Paper Tape 4.07\" wide",
 	},
 
+	// Brother P-touch TZe laminated tape. Width is the label length along the
+	// tape (adjustable), height the tape width, as the P-touch driver lays it out.
+	{
+		Key:         "brother_tze_9",
+		Name:        "TZe 9 mm",
+		Brand:       brandBrother,
+		Width:       40,
+		Height:      9,
+		Continuous:  true,
+		Description: "P-touch TZe tape 9 mm (length adjustable)",
+	},
+	{
+		Key:         "brother_tze_12",
+		Name:        "TZe 12 mm",
+		Brand:       brandBrother,
+		Width:       45,
+		Height:      12,
+		Continuous:  true,
+		Description: "P-touch TZe tape 12 mm (length adjustable)",
+	},
+	{
+		Key:         "brother_tze_18",
+		Name:        "TZe 18 mm",
+		Brand:       brandBrother,
+		Width:       55,
+		Height:      18,
+		Continuous:  true,
+		Description: "P-touch TZe tape 18 mm (length adjustable)",
+	},
+	{
+		Key:         "brother_tze_24",
+		Name:        "TZe 24 mm",
+		Brand:       brandBrother,
+		Width:       65,
+		Height:      24,
+		Continuous:  true,
+		Description: "P-touch TZe tape 24 mm (length adjustable)",
+	},
+	{
+		Key:         "brother_tze_36",
+		Name:        "TZe 36 mm",
+		Brand:       brandBrother,
+		Width:       80,
+		Height:      36,
+		Continuous:  true,
+		Description: "P-touch TZe tape 36 mm (length adjustable)",
+	},
+
 	// Dymo LabelWriter series
 	{
 		Key:         "dymo_30252",
@@ -262,6 +310,27 @@ var LabelPresets = []LabelPreset{
 		Height:      32,
 		Continuous:  false,
 		Description: "Name Badge Labels 2-1/4\" x 1-1/4\"",
+	},
+
+	// Avery Zweckform sheet labels - A4 (210 x 297 mm)
+	{
+		Key:         "avery_zweckform_3474",
+		Name:        "3474 (A4)",
+		Brand:       brandAvery,
+		Width:       70,
+		Height:      37,
+		Continuous:  false,
+		Description: "Universal labels 70 x 37 mm, A4 (24/sheet)",
+		SheetLayout: &SheetLayout{
+			PageWidth:  210,
+			PageHeight: 297,
+			Columns:    3,
+			Rows:       8,
+			MarginTop:  0.5,
+			MarginLeft: 0,
+			GutterH:    0,
+			GutterV:    0,
+		},
 	},
 
 	// Avery sheet labels (common sizes) - US Letter (215.9 x 279.4 mm)

@@ -1,4 +1,5 @@
 /* post-processed by ./scripts/process-types.go */
+/* post-processed by ./scripts/process-types.go */
 /* eslint-disable */
 /* tslint:disable */
 // @ts-nocheck
@@ -2089,7 +2090,7 @@ export interface LabelTemplateRenderAssetsRequest {
   endAssetId: number;
   /** "png" or "pdf", defaults to "pdf" */
   format: string;
-  /** "Letter" or "A4" for PDF */
+  /** "Letter", "A4", or "Label" (one label-sized page per label) for PDF */
   pageSize: string;
   /** Draw light borders around labels for cutting */
   showCutGuides: boolean;
@@ -2108,7 +2109,7 @@ export interface LabelTemplateRenderLocationsRequest {
   format: string;
   /** @minItems 1 */
   locationIds: string[];
-  /** "Letter", "A4", or "Custom" for PDF */
+  /** "Letter", "A4", or "Label" (one label-sized page per label) for PDF */
   pageSize: string;
   /** Draw light borders around labels for cutting */
   showCutGuides: boolean;
@@ -2123,7 +2124,7 @@ export interface LabelTemplateRenderRequest {
   format: string;
   /** @minItems 1 */
   itemIds: string[];
-  /** "Letter", "A4", or "Custom" for PDF */
+  /** "Letter", "A4", or "Label" (one label-sized page per label) for PDF */
   pageSize: string;
   /** Draw light borders around labels for cutting */
   showCutGuides: boolean;

@@ -3,6 +3,8 @@
   import MdiPlus from "~icons/mdi/plus";
   import MdiPrinter from "~icons/mdi/printer";
   import MdiUpload from "~icons/mdi/upload";
+  import MdiTagMultiple from "~icons/mdi/tag-multiple";
+  import { Permission, usePermissions } from "~/composables/use-permissions";
   import { toast } from "@/components/ui/sonner";
   import { Button } from "@/components/ui/button";
   import { useDialog } from "@/components/ui/dialog-provider";
@@ -25,6 +27,22 @@
 
   const { templates, refresh, pending } = useLabelTemplates();
   const { create } = useLabelTemplateActions();
+  const { can } = usePermissions();
+  const canCreate = computed(() => can(Permission.LabelsCreate));
+
+  // Standard templates: ready-made designs for common tapes, rolls and sheets.
+  const { adding: addingDefaults, addDefaults } = useDefaultLabelTemplates();
+  async function handleAddDefaults() {
+    try {
+      const { added, failed } = await addDefaults((templates.value ?? []).map(tpl => tpl.name));
+      if (failed > 0) toast.error(t("pages.label_templates.defaults_failed", { count: failed }));
+      if (added > 0) toast.success(t("pages.label_templates.defaults_added", { count: added }));
+      else if (failed === 0) toast.info(t("pages.label_templates.defaults_exist"));
+      await refresh();
+    } catch {
+      toast.error(t("pages.label_templates.defaults_failed", { count: 1 }));
+    }
+  }
   const { openDialog } = useDialog();
 
   const handleRefresh = () => refresh();
@@ -120,6 +138,10 @@
             {{ $t("pages.label_templates.batch.title") }}
           </NuxtLink>
         </Button>
+        <Button v-if="canCreate" variant="outline" :disabled="addingDefaults" @click="handleAddDefaults">
+          <MdiTagMultiple class="mr-2" />
+          {{ $t("pages.label_templates.add_defaults") }}
+        </Button>
         <Button variant="outline" :disabled="importing" @click="importInput?.click()">
           <MdiUpload class="mr-2" />
           {{ $t("pages.label_templates.import_json") }}
@@ -151,10 +173,19 @@
     <div v-else class="flex flex-col items-center justify-center rounded-lg border border-dashed py-16 text-center">
       <p class="mb-1 font-medium">{{ $t("pages.label_templates.no_templates") }}</p>
       <p class="mb-4 max-w-md text-sm text-muted-foreground">{{ $t("pages.label_templates.empty_hint") }}</p>
-      <Button @click="openDialog(DialogID.CreateLabelTemplate)">
-        <MdiPlus class="mr-2" />
-        {{ $t("components.label_template.create_modal.title") }}
-      </Button>
+      <p v-if="canCreate" class="mb-4 max-w-md text-sm text-muted-foreground">
+        {{ $t("pages.label_templates.defaults_hint") }}
+      </p>
+      <div class="flex flex-wrap justify-center gap-2">
+        <Button v-if="canCreate" :disabled="addingDefaults" @click="handleAddDefaults">
+          <MdiTagMultiple class="mr-2" />
+          {{ $t("pages.label_templates.add_defaults") }}
+        </Button>
+        <Button variant="outline" @click="openDialog(DialogID.CreateLabelTemplate)">
+          <MdiPlus class="mr-2" />
+          {{ $t("components.label_template.create_modal.title") }}
+        </Button>
+      </div>
     </div>
   </BaseContainer>
 </template>
