@@ -14,15 +14,14 @@
  */
 
 export interface LabelPage {
-  /** Image source: a data: URL (PNG or SVG). */
-  src: string;
+  /** Image source: a data: URL (PNG or SVG). Ignored when `svg` is set. */
+  src?: string;
+  /** Inline SVG markup rendered by the server (quick labels). */
+  svg?: string;
   /** Label width in mm. */
   width: number;
   /** Label height in mm. */
   height: number;
-  /** Print offset in mm, applied to the image (template offsets). */
-  offsetX?: number;
-  offsetY?: number;
 }
 
 export interface PrintLabelsText {
@@ -42,17 +41,40 @@ function escapeHtml(s: string) {
   return s.replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 }
 
+// Runs inside the print document: waits until every image is decoded and
+// painted, then opens the print dialog. Printing from the document itself
+// (instead of calling print() on it from the app) is what Safari needs to not
+// print an empty page.
+const SELF_PRINT = `<script>
+(function () {
+  var done = false;
+  function go() {
+    if (done) return;
+    done = true;
+    requestAnimationFrame(function () {
+      requestAnimationFrame(function () {
+        setTimeout(function () { window.focus(); window.print(); }, 250);
+      });
+    });
+  }
+  window.addEventListener("load", function () {
+    var imgs = Array.prototype.slice.call(document.images);
+    Promise.all(imgs.map(function (i) { return i.decode ? i.decode().catch(function () {}) : null; })).then(go, go);
+    setTimeout(go, 5000);
+  });
+})();
+</script>`;
+
 /** The print document: one page per label, each page exactly the label's size. */
-export function labelPrintHtml(pages: LabelPage[], text: PrintLabelsText): string {
+export function labelPrintHtml(pages: LabelPage[], text: PrintLabelsText, autoPrint = true): string {
   const sizes = new Map<string, string>();
   const body: string[] = [];
   for (const p of pages) {
     const key = `${mm(p.width)} ${mm(p.height)}`;
     if (!sizes.has(key)) sizes.set(key, `label${sizes.size}`);
-    const shift =
-      p.offsetX || p.offsetY ? ` style="transform:translate(${mm(p.offsetX ?? 0)},${mm(p.offsetY ?? 0)})"` : "";
+    const content = p.svg ?? `<img src="${escapeHtml(p.src ?? "")}" alt="">`;
     body.push(
-      `<div class="label" style="page:${sizes.get(key)};width:${mm(p.width)};height:${mm(p.height)}"><img src="${escapeHtml(p.src)}" alt=""${shift}></div>`
+      `<div class="label" style="page:${sizes.get(key)};width:${mm(p.width)};height:${mm(p.height)}">${content}</div>`
     );
   }
   const first = pages[0];
@@ -62,46 +84,32 @@ export function labelPrintHtml(pages: LabelPage[], text: PrintLabelsText): strin
 @page { size: ${first ? `${mm(first.width)} ${mm(first.height)}` : "auto"}; margin: 0; }
 ${named}
 * { box-sizing: border-box; }
-html, body { margin: 0; padding: 0; }
-.label { overflow: hidden; break-after: page; page-break-after: always; break-inside: avoid; }
+html, body { margin: 0; padding: 0; background: #fff; }
+.label { position: relative; overflow: hidden; break-after: page; page-break-after: always; break-inside: avoid; }
 .label:last-of-type { break-after: auto; page-break-after: auto; }
-.label img { display: block; width: 100%; height: 100%; object-fit: fill; }
+.label img, .label svg { display: block; width: 100%; height: 100%; }
 .screen { display: none; }
+@media print {
+  html, body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
 @media screen {
   body { background: #e5e7eb; font: 14px system-ui, sans-serif; padding: 16px; }
   .screen { display: flex; gap: 12px; align-items: center; max-width: 640px; margin-bottom: 16px; color: #374151; }
   .screen button { padding: 6px 14px; font: inherit; cursor: pointer; }
-  .label { background: #fff; margin: 0 0 12px; box-shadow: 0 1px 3px rgba(0,0,0,.25); zoom: 2; }
+  .label { background: #fff; margin: 0 0 12px; box-shadow: 0 1px 3px rgba(0,0,0,.25); }
 }
-</style></head><body>
+</style>${autoPrint ? SELF_PRINT : ""}</head><body>
 <div class="screen"><button type="button" onclick="window.print()">${escapeHtml(text.print)}</button><span><strong>${escapeHtml(text.size)}: ${escapeHtml(sizeText)}</strong><br>${escapeHtml(text.hint)}</span></div>
 ${body.join("\n")}
 </body></html>`;
 }
 
-function waitForImages(doc: Document): Promise<void> {
-  return Promise.all(
-    Array.from(doc.images).map(img =>
-      img.complete
-        ? Promise.resolve()
-        : new Promise<void>(resolve => {
-            img.addEventListener("load", () => resolve(), { once: true });
-            img.addEventListener("error", () => resolve(), { once: true });
-          })
-    )
-  ).then(() => undefined);
-}
-
-function writeDoc(doc: Document, html: string) {
-  doc.open();
-  doc.write(html);
-  doc.close();
-}
-
 /**
- * Renders the labels and opens the print dialog for them.
- * Returns "window" when a print window was opened, "frame" when the pop-up was
- * blocked and the hidden frame was used.
+ * Renders the labels and opens them in a print window, which shows the
+ * print dialog by itself once the labels are drawn. The window stays open
+ * with a print button, so printing can be repeated.
+ * Returns "window", or "frame" when the pop-up was blocked and a hidden frame
+ * printed instead.
  */
 export async function printLabelPages(
   load: () => Promise<LabelPage[]>,
@@ -109,10 +117,12 @@ export async function printLabelPages(
 ): Promise<"window" | "frame"> {
   const win = window.open("", "_blank", "width=720,height=560");
   if (win) {
-    writeDoc(
-      win.document,
-      `<!DOCTYPE html><title>${escapeHtml(text.title)}</title><p style="font:14px system-ui">${escapeHtml(text.loading)}</p>`
-    );
+    try {
+      win.document.title = text.title;
+      win.document.body.textContent = text.loading;
+    } catch {
+      // the placeholder text is cosmetic
+    }
   }
 
   let pages: LabelPage[];
@@ -122,30 +132,22 @@ export async function printLabelPages(
     win?.close();
     throw e;
   }
-  const html = labelPrintHtml(pages, text);
+  const url = URL.createObjectURL(new Blob([labelPrintHtml(pages, text)], { type: "text/html" }));
+  setTimeout(() => URL.revokeObjectURL(url), 10 * 60_000);
 
   if (win && !win.closed) {
-    writeDoc(win.document, html);
-    await waitForImages(win.document);
-    win.focus();
-    win.print();
+    win.location.href = url;
     return "window";
   }
 
   const iframe = document.createElement("iframe");
   iframe.setAttribute("aria-hidden", "true");
-  iframe.style.cssText = "position:fixed;right:0;bottom:0;width:1px;height:1px;border:0;opacity:0";
+  // Kept at full label size off-screen: some browsers print nothing from a
+  // zero-sized or invisible frame.
+  iframe.style.cssText = "position:fixed;left:-10000px;top:0;width:800px;height:600px;border:0";
+  iframe.src = url;
   document.body.appendChild(iframe);
-  const frameWin = iframe.contentWindow;
-  if (!frameWin) {
-    iframe.remove();
-    throw new Error("print frame unavailable");
-  }
-  writeDoc(frameWin.document, html);
-  await waitForImages(frameWin.document);
-  frameWin.focus();
-  frameWin.print();
-  setTimeout(() => iframe.remove(), 60_000);
+  setTimeout(() => iframe.remove(), 5 * 60_000);
   return "frame";
 }
 
@@ -165,7 +167,7 @@ export function blobToDataUrl(blob: Blob): Promise<string> {
 export async function templateLabelPages(
   expandedIds: string[],
   renderPng: (id: string) => Promise<Blob>,
-  size: { width: number; height: number; offsetX?: number; offsetY?: number }
+  size: { width: number; height: number }
 ): Promise<LabelPage[]> {
   const unique = [...new Set(expandedIds)];
   const srcs = new Map<string, string>();

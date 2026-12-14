@@ -147,8 +147,7 @@
     try {
       const current = labels.value;
       await printLabelPages(
-        () =>
-          Promise.resolve(current.map(l => ({ src: svgSrc(l.svg), width: Number(l.width), height: Number(l.height) }))),
+        () => Promise.resolve(current.map(l => ({ svg: l.svg, width: Number(l.width), height: Number(l.height) }))),
         labelPrintText(t)
       );
     } catch (e) {
