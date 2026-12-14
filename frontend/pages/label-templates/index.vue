@@ -26,6 +26,7 @@
   });
 
   const { templates, refresh, pending } = useLabelTemplates();
+  useAutoDefaultLabelTemplates(templates, pending);
   const { create } = useLabelTemplateActions();
   const { can } = usePermissions();
   const canCreate = computed(() => can(Permission.LabelsCreate));

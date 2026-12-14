@@ -138,15 +138,19 @@
     }
   };
 
-  // Printing goes through the server's PDF: one page per label in its exact
-  // size (see printPdfInNewTab).
+  // Printing uses an HTML page with one label-sized page per label, so the
+  // browser hands the label size to the printer (see printLabelPages).
   const printing = ref(false);
   const print = async () => {
     if (!labels.value.length || printing.value) return;
     printing.value = true;
     try {
-      const result = await printPdfInNewTab(() => api.quickLabels.download(ids.value, "pdf", options.value));
-      if (result === "downloaded") toast.info(t("quick_labels.print_popup_blocked"));
+      const current = labels.value;
+      await printLabelPages(
+        () =>
+          Promise.resolve(current.map(l => ({ src: svgSrc(l.svg), width: Number(l.width), height: Number(l.height) }))),
+        labelPrintText(t)
+      );
     } catch (e) {
       toast.error(t("quick_labels.download_failed"), { description: (e as Error).message });
     } finally {

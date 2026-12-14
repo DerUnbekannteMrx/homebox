@@ -42,10 +42,11 @@
   Gegenstände sieht, entscheidet der Server – auch bei Suche, Export und direkten Links.
 - **QR-Etiketten** (*QR-Etiketten* in der Seitenleiste) – kompakte QR-Codes für Brother P-touch (9–36 mm) und
   DK-Rollen, Vorschau, Download als PDF/PNG/SVG und Drucken aus dem Browser in exakter Etikettengröße.
-- **Standardvorlagen** – *Profil → Etiketten-Vorlagen → Standardvorlagen anlegen* legt fertige Vorlagen für P-touch 12/18/24 mm,
-  Brother DK 62 mm und A4-Bögen (Avery Zweckform 3474) an, die sich im Editor weiter anpassen lassen.
-- **Drucken aus dem Browser** – öffnet eine PDF mit einer Seite pro Etikett in Etikettengröße statt eines
-  Letter-Blatts; im Druckdialog „Tatsächliche Größe / 100 %“ wählen.
+- **Standardvorlagen** – fertige Vorlagen für P-touch 12/18/24 mm, Brother DK 62 mm und A4-Bögen
+  (Avery Zweckform 3474). Sie werden automatisch angelegt, wenn eine Sammlung noch keine Vorlage hat; zurückholen
+  lassen sie sich über *Profil → Etiketten-Vorlagen → Standardvorlagen anlegen*. Im Editor sind sie frei anpassbar.
+- **Drucken aus dem Browser** – öffnet ein Druckfenster mit einer Seite pro Etikett in exakter Etikettengröße
+  (CSS `@page`) statt eines Letter-Blatts.
 
 Ausführlich: [Benutzer und Rollen](docs/src/content/docs/en/user-guide/users-and-roles.mdx),
 [QR-Etiketten](docs/src/content/docs/en/user-guide/quick-labels.mdx),
@@ -138,10 +139,13 @@ Datenbanken, die eine nachträglich eingefügte Migration des Originalprojekts �
 1. Als Administrator unter **Administration → Benutzer** Personen einladen und ihnen Rollen und Collections geben.
 2. Unter **Administration → Rollen** bei Bedarf eigene Rollen anlegen (Rechte lassen sich nur vergeben, wenn man sie
    selbst hat).
-3. Unter **Profil → Etiketten-Vorlagen** auf **Standardvorlagen anlegen** klicken – oder für schnelle QR-Etiketten
-   **QR-Etiketten** in der Seitenleiste öffnen.
-4. Zum Drucken auf einem P-touch: im Druckdialog den Etikettendrucker wählen, Skalierung **100 % / Tatsächliche
-   Größe**, im Druckertreiber die passende Bandbreite.
+3. **Profil → Etiketten-Vorlagen** öffnen: Die Standardvorlagen werden beim ersten Aufruf automatisch angelegt.
+   Für schnelle QR-Etiketten gibt es **QR-Etiketten** in der Seitenleiste.
+4. Zum Drucken auf einem P-touch im Druckdialog den Etikettendrucker wählen und **Papierformat = Bandbreite**
+   einstellen (z. B. „24 mm“), Skalierung **100 %**. Steht dort A4, landet eine ganze A4-Seite auf dem Band.
+   Am Mac (Systemdialog/Safari) das Format einmal wählen bzw. als eigenes Papierformat in Etikettengröße
+   (Ränder 0) anlegen und als **Voreinstellung** speichern. Chrome und Edge übernehmen die Etikettengröße meist
+   selbst.
 
 ### Builds im eigenen Fork
 

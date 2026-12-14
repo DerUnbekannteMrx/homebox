@@ -1308,8 +1308,14 @@
         "zoom": "Zoom",
         "encoded_url": "Kodierter Link",
         "print": "Drucken",
-        "print_hint": "Drucken öffnet eine PDF mit einer Seite pro Etikett in exakter Etikettengröße. Wählen Sie im Druckdialog Ihren Etikettendrucker, stellen Sie die Skalierung auf 100 % („Tatsächliche Größe“) und bei Bandgeräten die passende Bandbreite ein.",
+        "print_hint": "Drucken öffnet ein Druckfenster mit einer Seite pro Etikett in exakter Etikettengröße. Wählen Sie im Druckdialog Ihren Etikettendrucker, die Etikettengröße als Papierformat (am Mac die Bandbreite oder ein eigenes Format) und eine Skalierung von 100 %.",
         "download_failed": "Die Datei konnte nicht erstellt werden",
-        "print_popup_blocked": "Der Browser hat den neuen Tab blockiert, deshalb wurde die PDF heruntergeladen. Öffnen Sie sie und drucken Sie aus Ihrem PDF-Betrachter."
+        "print_window": {
+            "title": "Etiketten drucken",
+            "loading": "Etiketten werden erstellt …",
+            "print": "Drucken",
+            "size": "Etikettengröße",
+            "hint": "Im Druckdialog Ihren Etikettendrucker wählen, als Papierformat die Etikettengröße oben einstellen (am Mac: die Bandbreite oder ein eigenes Format mit Rändern 0) und die Skalierung auf 100 %. Steht dort A4 oder Letter, landet die ganze Seite auf dem Band."
+        }
     }
 }

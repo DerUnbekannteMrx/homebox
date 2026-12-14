@@ -1794,8 +1794,14 @@
         "zoom": "Zoom",
         "encoded_url": "Encoded link",
         "print": "Print",
-        "print_hint": "Print opens a PDF with one page per label in the exact label size. In the print dialog choose your label printer, set the scale to 100 % (\"Actual size\") and, for tape printers, the matching tape width.",
+        "print_hint": "Print opens a print window with one page per label in the exact label size. In the print dialog choose your label printer, the label size as paper size (on a Mac the tape width or a custom size) and a scale of 100 %.",
         "download_failed": "Could not create the file",
-        "print_popup_blocked": "The browser blocked the new tab, so the PDF was downloaded instead. Open it and print from your PDF viewer."
+        "print_window": {
+            "title": "Print labels",
+            "loading": "Rendering labels…",
+            "print": "Print",
+            "size": "Label size",
+            "hint": "In the print dialog choose your label printer, set the paper size to the label size above (on a Mac: the tape width or a custom size, margins 0) and the scale to 100 %. If the dialog shows A4 or Letter, the whole sheet ends up on the tape."
+        }
     }
 }

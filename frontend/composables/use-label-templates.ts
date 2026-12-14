@@ -1,5 +1,6 @@
 import { useI18n } from "vue-i18n";
 import type { LabelTemplateCreate, LabelTemplateOut, LabelTemplateUpdate } from "~~/lib/api/types/data-contracts";
+import { Permission, usePermissions } from "~/composables/use-permissions";
 
 export function useLabelTemplates() {
   const api = useUserApi();
@@ -247,4 +248,40 @@ export function useDefaultLabelTemplates() {
   }
 
   return { adding, addDefaults };
+}
+
+let seeding: Promise<void> | null = null;
+
+/**
+ * Creates the standard templates automatically the first time a collection
+ * without any template is opened, for users who may create templates. It runs
+ * once per collection and browser, so templates deleted on purpose stay gone;
+ * the "Add standard templates" button brings them back.
+ */
+export function useAutoDefaultLabelTemplates(
+  templates: Ref<{ name: string }[] | null | undefined>,
+  pending: Ref<boolean>
+) {
+  const { addDefaults } = useDefaultLabelTemplates();
+  const { can } = usePermissions();
+  const prefs = useViewPreferences();
+
+  const canCreate = computed(() => can(Permission.LabelsCreate));
+
+  watch(
+    [templates, pending, canCreate],
+    ([list, busy, allowed]) => {
+      if (busy || !allowed || !list || list.length > 0 || seeding || !import.meta.client) return;
+      const key = `hbox.labelDefaultsSeeded.${prefs.value?.collectionId ?? "default"}`;
+      if (localStorage.getItem(key)) return;
+      localStorage.setItem(key, "1");
+      seeding = addDefaults([])
+        .then(() => refreshNuxtData("label-templates"))
+        .catch(() => localStorage.removeItem(key))
+        .finally(() => {
+          seeding = null;
+        });
+    },
+    { immediate: true }
+  );
 }

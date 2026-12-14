@@ -17,8 +17,10 @@ every member of the collection can pick their own.
 
 ## Standard templates
 
-If you do not want to design a label yourself, click **Add standard templates** on the **Label Templates** page. It
-adds ready-made, shared templates to the collection:
+A collection without templates gets the standard templates automatically when someone who may create templates
+first opens the **Label Templates** page or a print dialog. This happens once per collection and browser, so
+templates you delete stay deleted. **Add standard templates** on the **Label Templates** page adds missing ones again.
+The templates are ready-made and shared with the collection:
 
 | Template                     | Label                                    | Content                                      |
 |------------------------------|------------------------------------------|----------------------------------------------|
@@ -180,9 +182,9 @@ where to send the labels:
 - **Label printer**, the printer attached to the HomeBox server. It only appears when the administrator has set a
   print command, and it is greyed out for sheet templates because the server prints one label at a time. When it is
   not available the dialog tells you to ask your administrator.
-- **This browser**, which opens the labels as a PDF in a new tab and offers the print dialog. Tape and roll templates
-  get one page per label in the exact label size, so a label printer prints them without scaling; choose
-  **Actual size / 100 %** in the dialog. Sheet templates print as full sheets.
+- **This browser**, which opens a print window with one page per label in the exact label size and then the print
+  dialog. Check that the dialog's paper size is the label or tape size, not A4 or Letter (see
+  [Quick labels](../quick-labels/#printing-from-the-browser)). Sheet templates open as a PDF of full sheets.
 - **Download** saves a PNG, or a PDF when there is more than one label or the template is a sheet.
 
 ### Several at once
