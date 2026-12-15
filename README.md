@@ -141,7 +141,11 @@ Datenbanken, die eine nachträglich eingefügte Migration des Originalprojekts �
    selbst hat).
 3. **Profil → Etiketten-Vorlagen** öffnen: Die Standardvorlagen werden beim ersten Aufruf automatisch angelegt.
    Für schnelle QR-Etiketten gibt es **QR-Etiketten** in der Seitenleiste.
-4. Drucken auf einem P-touch: Das Druckfenster zeigt oben das nötige **Papierformat**. Für Bandgeräte ist das
+4. **Empfohlen für Brother P-touch:** auf **QR-Etiketten** (Schalter **„Ohne Rand“** ist an) oder im Druckdialog
+   einer Vorlage **PNG herunterladen** und die Datei in den Druckbereich von **P-touch Editor** ziehen. Die Etiketten
+   sind randlos zugeschnitten und heißen nach Gegenstand und Nummer, z. B. `Antirutschmatten_000-022.png`;
+   mehrere kommen als ZIP mit einer Datei pro Gegenstand.
+5. Drucken direkt aus dem Browser: Das Druckfenster zeigt oben das nötige **Papierformat**. Für Bandgeräte ist das
    Hochformat *Bandbreite × Länge*, z. B. **12 × 45 mm**; das Etikett wird dafür automatisch gedreht.
    - Am Mac (Safari / Systemdialog) einmal **Papierformat → Eigene Papierformate verwalten …** öffnen, ein Format
      mit Breite 12 mm, Höhe 45 mm und allen Rändern 0 anlegen, Ausrichtung **Hochformat**, Skalierung **100 %**,

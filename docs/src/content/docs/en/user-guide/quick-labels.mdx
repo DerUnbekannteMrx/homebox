@@ -53,6 +53,18 @@ The link in the QR code starts with, in this order:
 
 Set it when Homebox is reached under a different address than the one you are using, for example a public domain.
 
+## P-touch Editor (recommended for Brother P-touch)
+
+Printing through the browser depends on how the browser and the printer driver agree on the paper size, which is
+unreliable on macOS. Placing the label image into Brother's **P-touch Editor** avoids that:
+
+1. Keep **Without border (for P-touch Editor)** switched on (the default). Each label is cropped to its content:
+   no margin, no white edge around the QR code and no space above or below the text.
+2. Download **PNG**. One label downloads as one file, several as a ZIP with one file per item. Files are named
+   after the item and its asset ID, for example `Antirutschmatten_000-022.png` (umlauts are spelled out).
+3. Drag the PNG into the print area of P-touch Editor. It scales the image to the tape and adds the printer's
+   margins itself.
+
 ## Printing from the browser
 
 **Print** opens a print window with one page per label and then the print dialog. The window shows the paper size
@@ -74,5 +86,5 @@ If the browser blocks the print window, the labels are printed from a hidden fra
 | Format | Use                                                                                   |
 | ------ | ------------------------------------------------------------------------------------- |
 | PDF    | One page per label in the exact size; best for printing.                              |
-| PNG    | Raster image at the chosen resolution (default 360 dpi, the P-touch resolution). Several labels download as a ZIP. |
+| PNG    | Raster image at the chosen resolution (default 360 dpi). Several labels download as a ZIP with one file per item. |
 | SVG    | Vector image for label software such as P-touch Editor. Several labels download as a ZIP. |

@@ -35,6 +35,7 @@ export type QuickLabelSettings = Required<
     | "baseUrl"
     | "copies"
     | "dpi"
+    | "trim"
   >
 > & { margin: number | null };
 
@@ -54,6 +55,7 @@ export const defaultQuickLabelSettings = (): QuickLabelSettings => ({
   baseUrl: "",
   copies: 1,
   dpi: 360,
+  trim: true,
 });
 
 /** The generator's settings, remembered per browser. */

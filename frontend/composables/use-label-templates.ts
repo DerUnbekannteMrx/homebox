@@ -132,6 +132,7 @@ export function useLabelTemplateActions() {
       showCutGuides,
       skipLabels: 0,
       canvasData: canvasData || "",
+      trim: false,
     });
   }
 
@@ -142,7 +143,14 @@ export function useLabelTemplateActions() {
     pageSize: string = "Letter",
     showCutGuides: boolean = false
   ): Promise<Blob> {
-    return api.labelTemplates.renderLocations(id, { locationIds, format, pageSize, showCutGuides, skipLabels: 0 });
+    return api.labelTemplates.renderLocations(id, {
+      locationIds,
+      format,
+      pageSize,
+      showCutGuides,
+      skipLabels: 0,
+      trim: false,
+    });
   }
 
   function getPreviewUrl(id: string): string {

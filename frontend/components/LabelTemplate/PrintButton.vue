@@ -16,6 +16,7 @@
   import { useDialog } from "@/components/ui/dialog-provider";
   import { DialogID } from "@/components/ui/dialog-provider/utils";
   import { openQuickLabels } from "~/composables/use-quick-labels";
+  import { saveFile } from "~/lib/api/files";
 
   const props = withDefaults(
     defineProps<{
@@ -32,7 +33,7 @@
   const { isQuickPrintAvailable, quickPrintItems, quickPrintLocations, defaultTemplateId, labelPrinting } =
     useQuickPrint();
   const { templates } = useLabelTemplates();
-  const { render, renderLocations } = useLabelTemplateActions();
+  const api = useUserApi();
 
   const busy = ref(false);
 
@@ -71,18 +72,13 @@
     }
     busy.value = true;
     try {
+      // Cropped to the content, named after the entity (e.g. "Drill_000-012.png")
+      const body = { format: "png", pageSize: "Letter", showCutGuides: false, skipLabels: 0, trim: true };
       const blob =
         props.type === "item"
-          ? await render(defaultTemplateId.value, [props.id])
-          : await renderLocations(defaultTemplateId.value, [props.id]);
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `label-${props.id}.png`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
+          ? await api.labelTemplates.render(defaultTemplateId.value, { ...body, itemIds: [props.id], canvasData: "" })
+          : await api.labelTemplates.renderLocations(defaultTemplateId.value, { ...body, locationIds: [props.id] });
+      saveFile(blob, `label-${props.id}.png`);
       toast.success(t("components.label_template.toast.downloaded"));
     } catch {
       toast.error(t("components.label_template.toast.render_failed"));

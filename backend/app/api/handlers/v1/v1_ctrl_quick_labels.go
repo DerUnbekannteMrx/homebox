@@ -49,6 +49,9 @@ type (
 		Format string `json:"format" validate:"required,oneof=json svg png pdf"`
 		DPI    int    `json:"dpi"    validate:"omitempty,min=72,max=1200"`
 		Copies int    `json:"copies" validate:"omitempty,min=1,max=50"`
+		// Trim crops each label to its content: no margin, no quiet zone, no
+		// space around the text (for placing into P-touch Editor and similar).
+		Trim bool `json:"trim"`
 	}
 
 	QuickLabelOut struct {
@@ -105,18 +108,7 @@ func (ctrl *V1Controller) HandleQuickLabelPresets() errchain.HandlerFunc {
 var unsafeFilename = regexp.MustCompile(`[^A-Za-z0-9._-]+`)
 
 func quickLabelFilename(l QuickLabelOut, ext string) string {
-	base := l.AssetID
-	if base == "" {
-		base = l.EntityID.String()[:8]
-	}
-	name := strings.Trim(unsafeFilename.ReplaceAllString(l.Name, "-"), "-")
-	if len(name) > 40 {
-		name = name[:40]
-	}
-	if name != "" {
-		base += "_" + name
-	}
-	return "label_" + base + "." + ext
+	return labelFileBase(l.Name, l.AssetID, l.EntityID) + "." + ext
 }
 
 // HandleQuickLabelRender godoc
@@ -211,6 +203,9 @@ func (ctrl *V1Controller) HandleQuickLabelRender() errchain.HandlerFunc {
 			if err != nil {
 				return validate.NewRequestError(err, http.StatusBadRequest)
 			}
+			if req.Trim {
+				lay.Trim()
+			}
 			out := QuickLabelOut{
 				EntityID: e.ID,
 				Name:     e.Name,
@@ -242,7 +237,11 @@ func (ctrl *V1Controller) HandleQuickLabelRender() errchain.HandlerFunc {
 			if err != nil {
 				return err
 			}
-			return writeFile(w, "application/pdf", "labels.pdf", data)
+			name := "labels.pdf"
+			if len(req.EntityIDs) == 1 {
+				name = quickLabelFilename(outs[0], "pdf")
+			}
+			return writeFile(w, "application/pdf", name, data)
 
 		default: // svg, png
 			render := func(l *labelmaker.QuickLabelLayout) ([]byte, error) {
@@ -252,7 +251,7 @@ func (ctrl *V1Controller) HandleQuickLabelRender() errchain.HandlerFunc {
 				return l.PNG(dpi)
 			}
 			mime := map[string]string{"svg": "image/svg+xml", "png": "image/png"}[req.Format]
-			if len(layouts) == 1 {
+			if len(req.EntityIDs) == 1 {
 				data, err := render(layouts[0])
 				if err != nil {
 					return validate.NewRequestError(err, http.StatusBadRequest)
@@ -261,18 +260,19 @@ func (ctrl *V1Controller) HandleQuickLabelRender() errchain.HandlerFunc {
 			}
 			var buf bytes.Buffer
 			zw := zip.NewWriter(&buf)
-			seen := map[string]int{}
+			names := uniqueNames{}
+			done := map[uuid.UUID]bool{}
 			for i, l := range layouts {
+				// Copies are for printing; a file per entity is enough.
+				if done[outs[i].EntityID] {
+					continue
+				}
+				done[outs[i].EntityID] = true
 				data, err := render(l)
 				if err != nil {
 					return validate.NewRequestError(err, http.StatusBadRequest)
 				}
-				name := quickLabelFilename(outs[i], req.Format)
-				if n := seen[name]; n > 0 {
-					name = strings.TrimSuffix(name, "."+req.Format) + fmt.Sprintf("_%d.", n+1) + req.Format
-				}
-				seen[quickLabelFilename(outs[i], req.Format)]++
-				f, err := zw.Create(name)
+				f, err := zw.Create(names.next(labelFileBase(outs[i].Name, outs[i].AssetID, outs[i].EntityID), req.Format))
 				if err != nil {
 					return err
 				}

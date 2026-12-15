@@ -218,7 +218,8 @@ func (ctrl *V1Controller) HandleLabelTemplatesPreview() errchain.HandlerFunc {
 // LabelTemplateRenderRequest represents a request to render labels
 type LabelTemplateRenderRequest struct {
 	ItemIDs       []uuid.UUID `json:"itemIds"              validate:"required,min=1"`
-	Format        string      `json:"format"`               // "png" or "pdf", defaults to "png"
+	Format        string      `json:"format"`               // "png", "pdf" or "zip" (one PNG per item), defaults to "png"
+	Trim          bool        `json:"trim"`                 // Crop PNGs to their content (no white border)
 	PageSize      string      `json:"pageSize"`             // "Letter", "A4", or "Label" (one label-sized page per label) for PDF
 	ShowCutGuides bool        `json:"showCutGuides"`        // Draw light borders around labels for cutting
 	SkipLabels    int         `json:"skipLabels"`           // Leave this many positions empty on the first sheet
@@ -300,7 +301,15 @@ func (ctrl *V1Controller) HandleLabelTemplatesRender() errchain.HandlerFunc {
 				return fmt.Errorf("no valid items found")
 			}
 			pdfOpts, layout := pdfLayoutFor(template, templateData, sheetLayout, req.PageSize, req.ShowCutGuides, req.SkipLabels)
-			return renderLabelsPDF(w, renderer, templateData, entities, pdfOpts, layout, fmt.Sprintf("labels-%d.pdf", len(entities)))
+			return renderLabelsPDF(w, renderer, templateData, entities, pdfOpts, layout, pdfFilename("labels", entities))
+		}
+
+		if format == "zip" {
+			entities := ctrl.fetchEntitiesData(r.Context(), auth.GID, req.ItemIDs, baseURL)
+			if len(entities) == 0 {
+				return fmt.Errorf("no valid items found")
+			}
+			return renderLabelsZIP(w, renderer, templateData, entities, req.Trim, "labels.zip")
 		}
 
 		// Handle PNG sheet format (multiple items with sheet layout)
@@ -318,18 +327,7 @@ func (ctrl *V1Controller) HandleLabelTemplatesRender() errchain.HandlerFunc {
 			return err
 		}
 
-		pngData, err := renderer.RenderTemplate(labelmaker.RenderContext{
-			Entity:   entity,
-			Template: templateData,
-		})
-		if err != nil {
-			return err
-		}
-
-		w.Header().Set("Content-Type", mimePNG)
-		w.Header().Set("Content-Disposition", fmt.Sprintf("attachment; filename=label-%s.png", entity.ID.String()))
-		_, err = w.Write(pngData)
-		return err
+		return renderLabelPNG(w, renderer, templateData, entity, req.Trim)
 	}
 }
 
@@ -857,7 +855,8 @@ func (ctrl *V1Controller) HandleLabelTemplatesRenderAssets() errchain.HandlerFun
 // LabelTemplateRenderLocationsRequest represents a request to render labels for locations
 type LabelTemplateRenderLocationsRequest struct {
 	LocationIDs   []uuid.UUID `json:"locationIds"   validate:"required,min=1"`
-	Format        string      `json:"format"`        // "png" or "pdf", defaults to "png"
+	Format        string      `json:"format"`        // "png", "pdf" or "zip" (one PNG per location), defaults to "png"
+	Trim          bool        `json:"trim"`          // Crop PNGs to their content (no white border)
 	PageSize      string      `json:"pageSize"`      // "Letter", "A4", or "Label" (one label-sized page per label) for PDF
 	ShowCutGuides bool        `json:"showCutGuides"` // Draw light borders around labels for cutting
 	SkipLabels    int         `json:"skipLabels"`    // Leave this many positions empty on the first sheet
@@ -868,7 +867,7 @@ type LabelTemplateRenderLocationsRequest struct {
 //	@Summary	Render Label for Locations
 //	@Tags		Label Templates
 //	@Accept		json
-//	@Produce	image/png,application/pdf
+//	@Produce	image/png,application/pdf,application/zip
 //	@Param		id		path	string								true	"Template ID"
 //	@Param		payload	body	LabelTemplateRenderLocationsRequest	true	"Locations to render"
 //	@Success	200		{file}	binary
@@ -929,7 +928,15 @@ func (ctrl *V1Controller) HandleLabelTemplatesRenderLocations() errchain.Handler
 			}
 
 			pdfOpts, layout := pdfLayoutFor(template, templateData, sheetLayoutFor(template, templateData), req.PageSize, req.ShowCutGuides, req.SkipLabels)
-			return renderLabelsPDF(w, renderer, templateData, locations, pdfOpts, layout, fmt.Sprintf("location-labels-%d.pdf", len(locations)))
+			return renderLabelsPDF(w, renderer, templateData, locations, pdfOpts, layout, pdfFilename("location-labels", locations))
+		}
+
+		if format == "zip" {
+			locations := ctrl.fetchEntitiesData(r.Context(), auth.GID, req.LocationIDs, GetHBURL(r, &ctrl.config.Options, ctrl.url))
+			if len(locations) == 0 {
+				return fmt.Errorf("no valid locations found")
+			}
+			return renderLabelsZIP(w, renderer, templateData, locations, req.Trim, "location-labels.zip")
 		}
 
 		// PNG format: render single location
@@ -938,18 +945,7 @@ func (ctrl *V1Controller) HandleLabelTemplatesRenderLocations() errchain.Handler
 			return err
 		}
 
-		pngData, err := renderer.RenderTemplate(labelmaker.RenderContext{
-			Entity:   locationData,
-			Template: templateData,
-		})
-		if err != nil {
-			return err
-		}
-
-		w.Header().Set("Content-Type", mimePNG)
-		w.Header().Set("Content-Disposition", fmt.Sprintf("attachment; filename=location-label-%s.png", locationData.ID.String()))
-		_, err = w.Write(pngData)
-		return err
+		return renderLabelPNG(w, renderer, templateData, locationData, req.Trim)
 	}
 }
 

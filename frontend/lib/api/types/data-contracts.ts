@@ -2105,7 +2105,7 @@ export interface LabelTemplateRenderAssetsRequest {
 }
 
 export interface LabelTemplateRenderLocationsRequest {
-  /** "png" or "pdf", defaults to "png" */
+  /** "png", "pdf" or "zip" (one PNG per location), defaults to "png" */
   format: string;
   /** @minItems 1 */
   locationIds: string[];
@@ -2115,12 +2115,14 @@ export interface LabelTemplateRenderLocationsRequest {
   showCutGuides: boolean;
   /** Leave this many positions empty on the first sheet */
   skipLabels: number;
+  /** Crop PNGs to their content (no white border) */
+  trim: boolean;
 }
 
 export interface LabelTemplateRenderRequest {
   /** Optional: canvas data for live preview (overrides saved template) */
   canvasData: string;
-  /** "png" or "pdf", defaults to "png" */
+  /** "png", "pdf" or "zip" (one PNG per item), defaults to "png" */
   format: string;
   /** @minItems 1 */
   itemIds: string[];
@@ -2130,6 +2132,8 @@ export interface LabelTemplateRenderRequest {
   showCutGuides: boolean;
   /** Leave this many positions empty on the first sheet */
   skipLabels: number;
+  /** Crop PNGs to their content (no white border) */
+  trim: boolean;
 }
 
 export interface LoginForm {
@@ -2234,6 +2238,11 @@ export interface QuickLabelRequest {
   quietZone: number;
   showAssetId: boolean;
   showName: boolean;
+  /**
+   * Trim crops each label to its content: no margin, no quiet zone, no
+   * space around the text (for placing into P-touch Editor and similar).
+   */
+  trim: boolean;
   /**
    * Width is the label length in mm; 0 sizes each label to its content.
    * @min 0

@@ -160,9 +160,11 @@
         <Button variant="outline" :disabled="!selectedTemplateId || isBusy" @click="handleDownload">
           <MdiDownload class="mr-2 size-4" />
           {{
-            isSheet || totalLabels > 1
+            isSheet
               ? $t("components.label_template.print_dialog.download_pdf")
-              : $t("components.label_template.print_dialog.download_png")
+              : currentIds.length > 1
+                ? $t("components.label_template.print_dialog.download_zip")
+                : $t("components.label_template.print_dialog.download_png")
           }}
         </Button>
         <div class="flex gap-2">
@@ -192,6 +194,7 @@
   import { Input } from "@/components/ui/input";
   import { useDialog, DialogID } from "@/components/ui/dialog-provider/utils";
   import BaseModal from "@/components/App/CreateModal.vue";
+  import { fileName } from "~/lib/api/files";
 
   type PrintMode = "item" | "location";
   const BROWSER = "_browser";
@@ -305,8 +308,13 @@
 
   // pageSize "Label" gives one label-sized page per label (tape and roll
   // printers); templates with a sheet layout keep their sheet either way.
-  async function renderBlob(format: "png" | "pdf", ids: string[], pageSize = "Letter"): Promise<Blob> {
-    const body = { format, pageSize, showCutGuides: false, canvasData: "", skipLabels: 0 };
+  async function renderBlob(
+    format: "png" | "pdf" | "zip",
+    ids: string[],
+    pageSize = "Letter",
+    trim = false
+  ): Promise<Blob> {
+    const body = { format, pageSize, showCutGuides: false, canvasData: "", skipLabels: 0, trim };
     return mode.value === "location"
       ? api.labelTemplates.renderLocations(selectedTemplateId.value, { ...body, locationIds: ids })
       : api.labelTemplates.render(selectedTemplateId.value, { ...body, itemIds: ids });
@@ -349,9 +357,12 @@
     if (!selectedTemplateId.value || currentIds.value.length === 0) return;
     isRendering.value = true;
     try {
-      const pdf = isSheet.value || totalLabels.value > 1;
-      const blob = await renderBlob(pdf ? "pdf" : "png", pdf ? expandedIds.value : currentIds.value);
-      triggerDownload(blob, `labels-${Date.now()}.${pdf ? "pdf" : "png"}`);
+      // Sheets download as PDF; tape and roll labels as PNGs cropped to their
+      // content and named after the entity (a ZIP for several), ready to be
+      // placed in P-touch Editor and similar.
+      const format = isSheet.value ? "pdf" : currentIds.value.length > 1 ? "zip" : "png";
+      const blob = await renderBlob(format, format === "pdf" ? expandedIds.value : currentIds.value, "Letter", true);
+      triggerDownload(blob, fileName(blob, `labels-${Date.now()}.${format}`));
       toast.success(t("components.label_template.toast.downloaded"));
       closeDialog(DialogID.PrintLabelTemplate);
     } catch {

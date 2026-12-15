@@ -1,4 +1,5 @@
 import { BaseAPI, route } from "../base";
+import { responseFile } from "../files";
 import type { LabelmakerQuickLabelPreset, QuickLabelPreviewOut, QuickLabelRequest } from "../types/data-contracts";
 
 export type QuickLabelOptions = Omit<Partial<QuickLabelRequest>, "entityIds" | "format">;
@@ -27,6 +28,6 @@ export class QuickLabelsApi extends BaseAPI {
       const data = resp.data as { error?: string } | undefined;
       throw new Error(data?.error || resp.response.statusText || String(resp.status));
     }
-    return resp.response.blob();
+    return responseFile(resp.response, `labels.${format}`);
   }
 }
