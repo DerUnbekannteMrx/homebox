@@ -2732,7 +2732,8 @@ const docTemplate = `{
                 ],
                 "produces": [
                     "image/png",
-                    "application/pdf"
+                    "application/pdf",
+                    "application/zip"
                 ],
                 "tags": [
                     "Label Templates"
@@ -9403,7 +9404,7 @@ const docTemplate = `{
             ],
             "properties": {
                 "format": {
-                    "description": "\"png\" or \"pdf\", defaults to \"png\"",
+                    "description": "\"png\", \"pdf\" or \"zip\" (one PNG per location), defaults to \"png\"",
                     "type": "string"
                 },
                 "locationIds": {
@@ -9424,6 +9425,10 @@ const docTemplate = `{
                 "skipLabels": {
                     "description": "Leave this many positions empty on the first sheet",
                     "type": "integer"
+                },
+                "trim": {
+                    "description": "Crop PNGs to their content (no white border)",
+                    "type": "boolean"
                 }
             }
         },
@@ -9438,7 +9443,7 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "format": {
-                    "description": "\"png\" or \"pdf\", defaults to \"png\"",
+                    "description": "\"png\", \"pdf\" or \"zip\" (one PNG per item), defaults to \"png\"",
                     "type": "string"
                 },
                 "itemIds": {
@@ -9459,6 +9464,10 @@ const docTemplate = `{
                 "skipLabels": {
                     "description": "Leave this many positions empty on the first sheet",
                     "type": "integer"
+                },
+                "trim": {
+                    "description": "Crop PNGs to their content (no white border)",
+                    "type": "boolean"
                 }
             }
         },
@@ -9648,6 +9657,10 @@ const docTemplate = `{
                     "type": "boolean"
                 },
                 "showName": {
+                    "type": "boolean"
+                },
+                "trim": {
+                    "description": "Trim crops each label to its content: no margin, no quiet zone, no\nspace around the text (for placing into P-touch Editor and similar).",
                     "type": "boolean"
                 },
                 "width": {

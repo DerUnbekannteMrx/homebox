@@ -3396,7 +3396,7 @@ definitions:
   v1.LabelTemplateRenderLocationsRequest:
     properties:
       format:
-        description: '"png" or "pdf", defaults to "png"'
+        description: '"png", "pdf" or "zip" (one PNG per location), defaults to "png"'
         type: string
       locationIds:
         items:
@@ -3413,6 +3413,9 @@ definitions:
       skipLabels:
         description: Leave this many positions empty on the first sheet
         type: integer
+      trim:
+        description: Crop PNGs to their content (no white border)
+        type: boolean
     required:
     - locationIds
     type: object
@@ -3422,7 +3425,7 @@ definitions:
         description: 'Optional: canvas data for live preview (overrides saved template)'
         type: string
       format:
-        description: '"png" or "pdf", defaults to "png"'
+        description: '"png", "pdf" or "zip" (one PNG per item), defaults to "png"'
         type: string
       itemIds:
         items:
@@ -3439,6 +3442,9 @@ definitions:
       skipLabels:
         description: Leave this many positions empty on the first sheet
         type: integer
+      trim:
+        description: Crop PNGs to their content (no white border)
+        type: boolean
     required:
     - itemIds
     type: object
@@ -3577,6 +3583,11 @@ definitions:
       showAssetId:
         type: boolean
       showName:
+        type: boolean
+      trim:
+        description: |-
+          Trim crops each label to its content: no margin, no quiet zone, no
+          space around the text (for placing into P-touch Editor and similar).
         type: boolean
       width:
         description: Width is the label length in mm; 0 sizes each label to its content.
@@ -5332,6 +5343,7 @@ paths:
       produces:
       - image/png
       - application/pdf
+      - application/zip
       responses:
         "200":
           description: OK

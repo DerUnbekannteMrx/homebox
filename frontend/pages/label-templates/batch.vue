@@ -20,6 +20,7 @@
   import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
   import BaseContainer from "@/components/Base/Container.vue";
   import SearchFilter from "~/components/Search/Filter.vue";
+  import { fileName } from "~/lib/api/files";
 
   const { t } = useI18n();
   const measurement = useMeasurement();
@@ -181,9 +182,10 @@
     const list: Destination[] = [
       {
         id: DOWNLOAD,
-        label:
-          isSheet.value || totalLabels.value > 1
-            ? t("pages.label_templates.batch.download_pdf")
+        label: isSheet.value
+          ? t("pages.label_templates.batch.download_pdf")
+          : selectedIds.value.length > 1
+            ? t("pages.label_templates.batch.download_zip")
             : t("pages.label_templates.batch.download_png"),
         icon: MdiDownload,
         hint: isSheet.value ? t("pages.label_templates.batch.sheets_need_pdf") : undefined,
@@ -229,9 +231,15 @@
 
   // pageSize "Label" (browser printing) gives one label-sized page per label
   // for tape and roll printers; templates with a sheet layout keep their sheet.
-  async function renderBlob(format: "png" | "pdf", ids: string[], size: string = pageSize.value): Promise<Blob> {
+  async function renderBlob(
+    format: "png" | "pdf" | "zip",
+    ids: string[],
+    size: string = pageSize.value,
+    trim = false
+  ): Promise<Blob> {
     const body = {
       format,
+      trim,
       pageSize: size,
       showCutGuides: showCutGuides.value,
       skipLabels: isSheet.value ? skipLabels.value : 0,
@@ -282,10 +290,13 @@
 
   const actionLabel = computed(() => {
     if (destination.value === DOWNLOAD) {
-      return isSheet.value || totalLabels.value > 1
-        ? t(`pages.label_templates.batch.action_download_pdf_${(sheetCount.value || 1) === 1 ? "one" : "many"}`, {
-            count: sheetCount.value || 1,
-          })
+      if (isSheet.value) {
+        return t(`pages.label_templates.batch.action_download_pdf_${(sheetCount.value || 1) === 1 ? "one" : "many"}`, {
+          count: sheetCount.value || 1,
+        });
+      }
+      return selectedIds.value.length > 1
+        ? t("pages.label_templates.batch.action_download_zip", { count: selectedIds.value.length })
         : t("pages.label_templates.batch.action_download_png");
     }
     if (destination.value === BROWSER)
@@ -308,10 +319,17 @@
     if (!canGo.value) return;
     isWorking.value = true;
     try {
-      const pdf = isSheet.value || totalLabels.value > 1;
       if (destination.value === DOWNLOAD) {
-        const blob = await renderBlob(pdf ? "pdf" : "png", pdf ? expandedIds.value : selectedIds.value);
-        triggerDownload(blob, `labels-batch-${Date.now()}.${pdf ? "pdf" : "png"}`);
+        // Sheets as PDF; tape and roll labels as cropped PNGs named after the
+        // entity (a ZIP for several), ready for P-touch Editor and similar.
+        const format = isSheet.value ? "pdf" : selectedIds.value.length > 1 ? "zip" : "png";
+        const blob = await renderBlob(
+          format,
+          format === "pdf" ? expandedIds.value : selectedIds.value,
+          pageSize.value,
+          true
+        );
+        triggerDownload(blob, fileName(blob, `labels-batch-${Date.now()}.${format}`));
         toast.success(t("components.label_template.toast.downloaded"));
       } else if (destination.value === BROWSER) {
         const tpl = selectedTemplate.value;

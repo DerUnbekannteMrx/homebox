@@ -666,3 +666,48 @@ func QuickLabelsPDF(labels []*QuickLabelLayout) ([]byte, error) {
 	}
 	return buf.Bytes(), nil
 }
+
+// Trim crops the label to its printed content: no margin, no QR quiet zone,
+// no space above or below the text. The result is meant to be placed into an
+// editor such as Brother P-touch Editor, which adds the printer's own margins.
+func (l *QuickLabelLayout) Trim() {
+	minX, minY := math.Inf(1), math.Inf(1)
+	maxX, maxY := math.Inf(-1), math.Inf(-1)
+	add := func(x, y float64) {
+		minX, minY = math.Min(minX, x), math.Min(minY, y)
+		maxX, maxY = math.Max(maxX, x), math.Max(maxY, y)
+	}
+	for _, r := range l.Modules {
+		add(r.X, r.Y)
+		add(r.X+r.W, r.Y+r.H)
+	}
+	for _, s := range l.Text {
+		n := 0
+		switch s.Op {
+		case 'M', 'L':
+			n = 1
+		case 'Q':
+			n = 2
+		}
+		for i := range n {
+			add(s.P[i].X, s.P[i].Y)
+		}
+	}
+	if math.IsInf(minX, 1) || maxX <= minX || maxY <= minY {
+		return
+	}
+	for i := range l.Modules {
+		l.Modules[i].X -= minX
+		l.Modules[i].Y -= minY
+	}
+	for i := range l.Text {
+		for j := range l.Text[i].P {
+			l.Text[i].P[j].X -= minX
+			l.Text[i].P[j].Y -= minY
+		}
+	}
+	l.QRX -= minX
+	l.QRY -= minY
+	l.Width = maxX - minX
+	l.Height = maxY - minY
+}

@@ -25,6 +25,7 @@
   } from "~/composables/use-quick-labels";
   import { Permission, usePermissions } from "~/composables/use-permissions";
   import { apiErrorMessage } from "~/lib/api/errors";
+  import { saveFile } from "~/lib/api/files";
 
   definePageMeta({
     middleware: ["auth"],
@@ -83,6 +84,7 @@
       baseUrl: s.baseUrl.trim(),
       copies: Math.min(50, Math.max(1, Number(s.copies) || 1)),
       dpi: Number(s.dpi) || 360,
+      trim: s.trim,
     };
   });
 
@@ -115,22 +117,12 @@
   const zoom = ref(3);
 
   // --- output ---------------------------------------------------------------
-  const saveBlob = (blob: Blob, name: string) => {
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = name;
-    a.click();
-    a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-  };
-
   const download = async (format: QuickLabelFileFormat) => {
     busyFormat.value = format;
     try {
       const blob = await api.quickLabels.download(ids.value, format, options.value);
       const many = ids.value.length > 1 && format !== "pdf";
-      saveBlob(blob, `labels.${many ? "zip" : format}`);
+      saveFile(blob, `labels.${many ? "zip" : format}`);
     } catch (e) {
       toast.error(t("quick_labels.download_failed"), { description: (e as Error).message });
     } finally {
@@ -202,6 +194,14 @@
             {{ $t("quick_labels.reset") }}
           </Button>
         </div>
+
+        <label class="flex items-center justify-between gap-2 rounded-md border bg-muted/40 p-3 text-sm">
+          <span class="flex flex-col">
+            {{ $t("quick_labels.trim") }}
+            <span class="text-xs text-muted-foreground">{{ $t("quick_labels.trim_hint") }}</span>
+          </span>
+          <Switch v-model="settings.trim" />
+        </label>
 
         <div class="flex flex-col gap-1.5">
           <Label>{{ $t("quick_labels.preset") }}</Label>
@@ -388,7 +388,7 @@
             {{ $t("quick_labels.print") }}
           </Button>
           <Button
-            v-for="f in ['pdf', 'png', 'svg'] as const"
+            v-for="f in ['png', 'pdf', 'svg'] as const"
             :key="f"
             variant="outline"
             :disabled="!labels.length || busyFormat !== null"

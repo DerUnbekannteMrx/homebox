@@ -1,4 +1,5 @@
 import { BaseAPI, route } from "../base";
+import { responseFile } from "../files";
 import type {
   LabelTemplateCreate,
   LabelTemplateOut,
@@ -59,7 +60,7 @@ export class LabelTemplatesApi extends BaseAPI {
     if (resp.error) {
       throw new Error(`Failed to render label: ${resp.response.statusText || resp.status}`);
     }
-    return resp.response.blob();
+    return responseFile(resp.response, "label");
   }
 
   render(id: string, body: LabelTemplateRenderRequest): Promise<Blob> {

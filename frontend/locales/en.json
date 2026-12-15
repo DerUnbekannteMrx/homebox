@@ -791,7 +791,8 @@
                 "print_many": "Print {count} labels",
                 "label_printer": "Label printer",
                 "label_printer_hint": "Configured on the server",
-                "server_print_disabled_hint": "Admins can enable server printing with HBOX_LABEL_MAKER_PRINT_COMMAND."
+                "server_print_disabled_hint": "Admins can enable server printing with HBOX_LABEL_MAKER_PRINT_COMMAND.",
+                "download_zip": "Download PNGs (ZIP)"
             },
             "print_button": {
                 "print_label": "Print label",
@@ -1252,7 +1253,9 @@
                 "sheet_count_one": "1 sheet",
                 "sheet_count_many": "{count} sheets",
                 "action_download_pdf_one": "Download PDF, 1 sheet",
-                "action_download_pdf_many": "Download PDF, {count} sheets"
+                "action_download_pdf_many": "Download PDF, {count} sheets",
+                "download_zip": "Download PNGs (ZIP)",
+                "action_download_zip": "Download {count} PNGs as ZIP"
             },
             "subtitle": "{count} total · {shared} shared with the collection",
             "new_template": "New template",
@@ -1794,7 +1797,7 @@
         "zoom": "Zoom",
         "encoded_url": "Encoded link",
         "print": "Print",
-        "print_hint": "Print opens a print window with one page per label in the exact label size. In the print dialog choose your label printer, the label size as paper size (on a Mac the tape width or a custom size) and a scale of 100 %.",
+        "print_hint": "Recommended for Brother P-touch: download PNG (one file per item, named after the item and its number, a ZIP for several) and drag it into P-touch Editor. Print opens a print window in the exact label size; in its dialog set the paper size it shows and a scale of 100 %.",
         "download_failed": "Could not create the file",
         "print_window": {
             "title": "Print labels",
@@ -1803,6 +1806,8 @@
             "size": "Paper size",
             "hint": "In the print dialog choose your label printer, set the paper size shown above with margins 0 and the scale to 100 %. On a Mac create it once under Paper size → Manage Custom Sizes (width = tape width) and save the settings as a preset. If the print comes out blank or cut off, switch the checkbox above and print again.",
             "rotate": "Turn for tape printers (portrait, tape width × length)"
-        }
+        },
+        "trim": "Without border (for P-touch Editor)",
+        "trim_hint": "Crops each label to its content: no margin, no white edge around the QR code. Download the PNG and drag it into the print area of P-touch Editor or a similar app; it adds the printer's margins itself."
     }
 }

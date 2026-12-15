@@ -458,6 +458,11 @@
             "print_button": {
                 "quick_label": "Kompaktes QR-Etikett",
                 "quick_label_hint": "Bandetikett (z. B. P-touch) als PNG, SVG, PDF oder Direktdruck"
+            },
+            "print_dialog": {
+                "download_png": "PNG herunterladen",
+                "download_pdf": "PDF herunterladen",
+                "download_zip": "PNGs herunterladen (ZIP)"
             }
         }
     },
@@ -855,7 +860,12 @@
             "import_json": "JSON importieren",
             "empty_hint": "Eine Vorlage ist ein Etikettendesign: Text, Datenfelder und Barcodes auf einer Etikettengröße. Gegenstände und Orte werden damit gedruckt.",
             "batch": {
-                "title": "Etiketten-Stapeldruck"
+                "title": "Etiketten-Stapeldruck",
+                "download_png": "PNG herunterladen",
+                "download_pdf": "PDF herunterladen",
+                "download_zip": "PNGs herunterladen (ZIP)",
+                "action_download_png": "PNG herunterladen",
+                "action_download_zip": "{count} PNGs als ZIP herunterladen"
             }
         }
     },
@@ -1308,7 +1318,7 @@
         "zoom": "Zoom",
         "encoded_url": "Kodierter Link",
         "print": "Drucken",
-        "print_hint": "Drucken öffnet ein Druckfenster mit einer Seite pro Etikett in exakter Etikettengröße. Wählen Sie im Druckdialog Ihren Etikettendrucker, die Etikettengröße als Papierformat (am Mac die Bandbreite oder ein eigenes Format) und eine Skalierung von 100 %.",
+        "print_hint": "Empfohlen für Brother P-touch: PNG herunterladen (eine Datei pro Gegenstand, benannt nach Name und Nummer, bei mehreren als ZIP) und in P-touch Editor ziehen. Drucken öffnet ein Druckfenster in exakter Etikettengröße; dort das angezeigte Papierformat und 100 % Skalierung einstellen.",
         "download_failed": "Die Datei konnte nicht erstellt werden",
         "print_window": {
             "title": "Etiketten drucken",
@@ -1317,6 +1327,8 @@
             "size": "Papierformat",
             "hint": "Im Druckdialog Ihren Etikettendrucker wählen, das oben angezeigte Papierformat mit Rändern 0 einstellen und die Skalierung auf 100 %. Am Mac legen Sie das Format einmal unter Papierformat → Eigene Papierformate verwalten an (Breite = Bandbreite) und sichern die Einstellungen als Voreinstellung. Kommt der Druck leer oder abgeschnitten, das Häkchen oben umschalten und erneut drucken.",
             "rotate": "Für Bandgeräte drehen (Hochformat, Bandbreite × Länge)"
-        }
+        },
+        "trim": "Ohne Rand (für P-touch Editor)",
+        "trim_hint": "Schneidet jedes Etikett auf seinen Inhalt zu: kein Rand, kein weißer Saum um den QR-Code. PNG herunterladen und in den Druckbereich von P-touch Editor oder einer ähnlichen App ziehen – die App ergänzt die Druckerränder selbst."
     }
 }
